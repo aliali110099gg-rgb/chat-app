@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>عشق بغداد | الدردشة الجماعية</title>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* جميع الكود الأصلي محفوظ كما هو دون تغيير */
+        .splash-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #080810 0%, #0a0a1a 30%, #0f0c1f 60%, #080810 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 99999; animation: bgGlow 4s ease-in-out infinite; }
+        @keyframes bgGlow { 0%, 100% { background: linear-gradient(135deg, #080810 0%, #0a0a1a 30%, #0f0c1f 60%, #080810 100%); } 50% { background: linear-gradient(135deg, #0a0a1a 0%, #0f0c1f 30%, #080810 60%, #0a0a1a 100%); } }
+        .stars { position: absolute; width: 100%; height: 100%; overflow: hidden; }
+        .star { position: absolute; background: white; border-radius: 50%; animation: twinkle 3s infinite; }
+        .star:nth-child(1) { width: 2px; height: 2px; top: 10%; left: 20%; }
+        .star:nth-child(2) { width: 1.5px; height: 1.5px; top: 15%; left: 70%; animation-delay: 0.5s; }
+        .star:nth-child(3) { width: 2px; height: 2px; top: 25%; left: 40%; animation-delay: 1s; }
+        .star:nth-child(4) { width: 1px; height: 1px; top: 30%; left: 85%; animation-delay: 1.5s; }
+        .star:nth-child(5) { width: 2.5px; height: 2.5px; top: 40%; left: 10%; animation-delay: 0.3s; }
+        .star:nth-child(6) { width: 1.5px; height: 1.5px; top: 50%; left: 60%; animation-delay: 0.8s; }
+        .star:nth-child(7) { width: 2px; height: 2px; top: 55%; left: 30%; animation-delay: 1.2s; }
+        .star:nth-child(8) { width: 1px; height: 1px; top: 65%; left: 75%; animation-delay: 0.6s; }
+        .star:nth-child(9) { width: 2px; height: 2px; top: 70%; left: 15%; animation-delay: 1.8s; }
+        .star:nth-child(10) { width: 1.5px; height: 1.5px; top: 80%; left: 50%; animation-delay: 0.2s; }
+        .star:nth-child(11) { width: 2px; height: 2px; top: 85%; left: 90%; animation-delay: 1.4s; }
+        .star:nth-child(12) { width: 1px; height: 1px; top: 90%; left: 35%; animation-delay: 0.9s; }
+        @keyframes twinkle { 0%, 100% { opacity: 0.3; transform: scale(1); } 50% { opacity: 1; transform: scale(1.5); } }
+        .logo-container { position: relative; width: 160px; height: 160px; margin-bottom: 30px; animation: logoFloat 3s ease-in-out infinite; }
+        @keyframes logoFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .golden-ring { position: absolute; top: -8px; left: -8px; width: 176px; height: 176px; border-radius: 50%; border: 3px solid transparent; border-top-color: #f0d060; border-right-color: #c0a030; border-bottom-color: #f0d060; border-left-color: #c0a030; animation: ringSpin 3s linear infinite; box-shadow: 0 0 25px rgba(240,208,96,0.4), 0 0 50px rgba(192,160,48,0.2); }
+        @keyframes ringSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .golden-ring2 { position: absolute; top: -16px; left: -16px; width: 192px; height: 192px; border-radius: 50%; border: 2px solid transparent; border-top-color: rgba(240,208,96,0.5); border-bottom-color: rgba(240,208,96,0.5); animation: ringSpin2 4s linear infinite reverse; }
+        @keyframes ringSpin2 { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .logo-image { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; border: 3px solid #0a0a0a; box-shadow: 0 0 30px rgba(139,92,246,0.3), inset 0 0 15px rgba(0,0,0,0.5); position: relative; z-index: 2; animation: logoPulse 2s ease-in-out infinite; }
+        @keyframes logoPulse { 0%, 100% { box-shadow: 0 0 30px rgba(139,92,246,0.3), inset 0 0 15px rgba(0,0,0,0.5); } 50% { box-shadow: 0 0 50px rgba(139,92,246,0.6), 0 0 80px rgba(168,85,247,0.3), inset 0 0 20px rgba(0,0,0,0.5); } }
+        .particle { position: absolute; border-radius: 50%; animation: particleFloat 2s ease-in-out infinite; }
+        .particle:nth-child(1) { width: 6px; height: 6px; background: #f0d060; top: -5px; left: 40%; }
+        .particle:nth-child(2) { width: 4px; height: 4px; background: #a855f7; top: 30%; right: -8px; animation-delay: 0.4s; }
+        .particle:nth-child(3) { width: 5px; height: 5px; background: #f0d060; bottom: 10px; left: -5px; animation-delay: 0.8s; }
+        .particle:nth-child(4) { width: 3px; height: 3px; background: #c0a030; bottom: -3px; left: 50%; animation-delay: 1.2s; }
+        .particle:nth-child(5) { width: 5px; height: 5px; background: #8b5cf6; top: 50%; left: -10px; animation-delay: 1.6s; }
+        @keyframes particleFloat { 0%, 100% { transform: translateY(0) scale(1); opacity: 0.6; } 50% { transform: translateY(-12px) scale(1.5); opacity: 1; } }
+        .phrase-container { text-align: center; padding: 0 30px; animation: phraseAppear 1.5s ease-out 0.5s both; }
+        @keyframes phraseAppear { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
+        .phrase-text { font-size: 1.3rem; font-weight: 700; background: linear-gradient(90deg, #f0d060, #ffffff, #f0d060); background-clip: text; -webkit-background-clip: text; color: transparent; background-size: 200% auto; animation: textShine 3s linear infinite; line-height: 1.8; }
+        @keyframes textShine { 0% { background-position: 0% center; } 100% { background-position: 200% center; } }
+        .loading-bar-container { width: 200px; height: 3px; background: rgba(255,255,255,0.1); border-radius: 10px; margin-top: 25px; overflow: hidden; animation: fadeInUp 1s ease-out 0.8s both; }
+        @keyframes fadeInUp { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+        .loading-bar { height: 100%; border-radius: 10px; background: linear-gradient(90deg, #8b5cf6, #a855f7, #f0d060); background-size: 200% 100%; animation: loadingAnim 4s ease-in-out forwards; }
+        @keyframes loadingAnim { 0% { width: 0%; } 50% { width: 60%; } 100% { width: 100%; } }
+
+        :root { --msg-font-size: 0.85rem; --name-font-size: 0.82rem; --header-height: 50px; }
+        @media (min-width: 768px) { :root { --msg-font-size: 0.9rem; --name-font-size: 0.88rem; --header-height: 56px; } }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { position: fixed; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; font-family: 'Cairo', 'Segoe UI', sans-serif; }
+        body { background: #0a0a0f; }
+        .app-wrapper { position: fixed; top: 0; left: 0; width: 100%; height: 100%; }
+        .chat-card { background: #0d0d1a; width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+        .chat-header { padding: 8px 12px; background: #111122; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); flex-shrink: 0; min-height: var(--header-height); }
+        .logo { display: flex; align-items: center; gap: 8px; }
+        .chat-icon { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid #8b5cf6; }
+        .logo h2 { font-size: 1rem; color: #e0e0e0; font-weight: 700; }
+        .header-buttons { display: flex; align-items: center; gap: 8px; }
+        .icon-btn { background: rgba(255, 255, 255, 0.05); border: none; width: 34px; height: 34px; border-radius: 50%; color: #ccc; cursor: pointer; position: relative; font-size: 0.9rem; }
+        .private-chats-btn { background: rgba(255, 255, 255, 0.05); border: none; width: 34px; height: 34px; border-radius: 50%; color: #ccc; cursor: pointer; position: relative; font-size: 0.9rem; }
+        .private-chats-badge { position: absolute; top: -4px; left: -4px; background: #ef4444; color: white; font-size: 0.55rem; padding: 2px 5px; border-radius: 10px; display: none; }
+        .user-area { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.03); padding: 6px 10px; margin: 6px 10px; border-radius: 25px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.05); }
+        .user-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 2px solid #8b5cf6; }
+        .user-name { color: #ddd; font-size: 0.8rem; font-weight: 600; }
+        .online-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; display: inline-block; animation: onlinePulse 1.5s infinite; }
+        @keyframes onlinePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(0.9); } }
+        .messages-container { flex: 1; overflow-y: auto; padding: 8px 8px; display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
+        .messages-container::-webkit-scrollbar { width: 4px; }
+        .messages-container::-webkit-scrollbar-track { background: transparent; }
+        .messages-container::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+
+        .message-row { display: flex; align-items: flex-start; gap: 0; position: relative; padding: 0; }
+        .msg-card { display: flex; align-items: flex-start; gap: 6px; width: 280px; max-width: 85%; flex-shrink: 0; }
+        @media (min-width: 400px) { .msg-card { width: 300px; } }
+        @media (min-width: 768px) { .msg-card { width: 340px; } }
+        .msg-avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; cursor: pointer; border: 2px solid rgba(255,255,255,0.2); flex-shrink: 0; }
+        @media (min-width: 768px) { .msg-avatar { width: 50px; height: 50px; } }
+
+        .msg-bubble-content { background: #1a1a20; border-radius: 12px; padding: 8px 10px; flex: 1; min-width: 0; }
+        .msg-name { font-size: var(--name-font-size); font-weight: 800; color: #ffffff !important; text-shadow: 0 1px 4px rgba(0,0,0,0.9); margin-bottom: 3px; letter-spacing: 0.3px; }
+        .msg-text { color: #e8e8e8; font-size: var(--msg-font-size); line-height: 1.6; word-wrap: break-word; word-break: break-word; }
+        .msg-time { font-size: 0.5rem; color: rgba(255,255,255,0.6); margin-top: 3px; }
+
+        .msg-card.color-red .msg-bubble-content { background: #b71c1c; }
+        .msg-card.color-blue .msg-bubble-content { background: #0d47a1; }
+        .msg-card.color-green .msg-bubble-content { background: #1b5e20; }
+        .msg-card.color-purple .msg-bubble-content { background: #4a148c; }
+        .msg-card.color-pink .msg-bubble-content { background: #880e4f; }
+        .msg-card.color-own .msg-bubble-content { background: #1a2a3a; }
+
+        .msg-card.user-card-red-dark .msg-bubble-content { background: linear-gradient(135deg, #1a0a0a, #2a0a0a) !important; border: 1px solid #ff4444 !important; }
+        .msg-card.user-card-green-emerald .msg-bubble-content { background: linear-gradient(135deg, #0a1a0a, #0a2a0a) !important; border: 1px solid #44ff44 !important; }
+        .msg-card.user-card-blue-royal .msg-bubble-content { background: linear-gradient(135deg, #0a0a1a, #0a0a2a) !important; border: 1px solid #4444ff !important; }
+        .msg-card.user-card-pink-fuchsia .msg-bubble-content { background: linear-gradient(135deg, #1a0a1a, #2a0a2a) !important; border: 1px solid #ff44ff !important; }
+        .msg-card.user-card-gold .msg-bubble-content { background: linear-gradient(135deg, #1a1a0a, #2a2a0a) !important; border: 1px solid #f0d060 !important; box-shadow: 0 0 8px rgba(240,208,96,0.3) !important; }
+        .msg-card.user-card-silver .msg-bubble-content { background: linear-gradient(135deg, #1a1a1a, #2a2a2a) !important; border: 1px solid #c0c0c0 !important; }
+        .msg-card.user-card-orange-fire .msg-bubble-content { background: linear-gradient(135deg, #1a0a00, #2a1500) !important; border: 1px solid #ff6600 !important; }
+        .msg-card.user-card-neon-blue .msg-bubble-content { background: linear-gradient(135deg, #0a1a1a, #0a2a2a) !important; border: 1px solid #00ccff !important; box-shadow: 0 0 8px rgba(0,204,255,0.3) !important; }
+        .msg-card.user-card-purple-dark .msg-bubble-content { background: linear-gradient(135deg, #1a0a2a, #2a0a3a) !important; border: 1px solid #9b30ff !important; }
+        .msg-card.user-card-neon-pink .msg-bubble-content { background: linear-gradient(135deg, #1a0a15, #2a0a20) !important; border: 1px solid #ff1493 !important; box-shadow: 0 0 8px rgba(255,20,147,0.3) !important; }
+        .msg-card.user-card-green-bright .msg-bubble-content { background: linear-gradient(135deg, #0a1a10, #0a2a18) !important; border: 1px solid #00ff88 !important; }
+        .msg-card.user-card-yellow-amber .msg-bubble-content { background: linear-gradient(135deg, #1a1500, #2a2000) !important; border: 1px solid #ffcc00 !important; }
+        .msg-card.user-card-violet-dark .msg-bubble-content { background: linear-gradient(135deg, #150a15, #201020) !important; border: 1px solid #800080 !important; }
+        .msg-card.user-card-navy .msg-bubble-content { background: linear-gradient(135deg, #0a1020, #0a1530) !important; border: 1px solid #1e3a8a !important; }
+
+        .msg-card.rank-owner .msg-bubble-content { background: linear-gradient(135deg, #0a0a0a, #1a1a0a) !important; border: 2px solid #e8d030 !important; box-shadow: 0 0 15px rgba(232,208,48,0.4) !important; }
+        .msg-card.rank-owner .msg-name { color: #f0d060 !important; }
+        .msg-card.rank-coowner .msg-bubble-content { background: linear-gradient(135deg, #1a1a1a, #0a0a0a) !important; border: 2px solid #c0c0c0 !important; box-shadow: 0 0 15px rgba(192,192,192,0.4) !important; }
+        .msg-card.rank-coowner .msg-name { color: #e8e8e8 !important; }
+        .msg-card.rank-super .msg-bubble-content { background: linear-gradient(135deg, #1a1500, #2d2200) !important; border: 2px solid #c0a030 !important; }
+        .msg-card.rank-super .msg-name { color: #f0d060 !important; }
+        .msg-card.rank-admin .msg-bubble-content { background: linear-gradient(135deg, #0a1020, #0a1a40) !important; border: 2px solid #3b82f6 !important; }
+        .msg-card.rank-admin .msg-name { color: #60a5fa !important; }
+
+        .game-challenge-card { background: linear-gradient(135deg, #0a0a0a 0%, #1a1a0a 50%, #0a0a0a 100%) !important; border: 2px solid #f0d060 !important; box-shadow: 0 0 20px rgba(240,208,96,0.4) !important; padding: 12px !important; }
+        .game-challenge-content { text-align: center; }
+        .game-challenge-icon { font-size: 2rem; animation: challengeBounce 1s ease-in-out infinite; }
+        @keyframes challengeBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .game-challenge-text { color: white; font-weight: 700; font-size: 0.85rem; margin: 6px 0; }
+        .game-challenge-players { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0; }
+        .game-challenge-player { text-align: center; }
+        .game-challenge-player img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #8b5cf6; object-fit: cover; }
+        .game-challenge-player-name { color: #f0d060; font-weight: 700; font-size: 0.7rem; margin-top: 3px; }
+        .game-challenge-vs { color: #ef4444; font-weight: 900; font-size: 1rem; animation: vsPulse 1s ease-in-out infinite; }
+        @keyframes vsPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+        .game-join-btn { display: inline-block; padding: 8px 20px; background: linear-gradient(135deg, #f0d060, #c0a030); border: none; border-radius: 50px; color: #000; font-weight: 900; cursor: pointer; font-family: inherit; font-size: 0.8rem; margin-top: 8px; animation: joinPulse 1.5s ease-in-out infinite; }
+        @keyframes joinPulse { 0%, 100% { box-shadow: 0 0 10px rgba(240,208,96,0.5); } 50% { box-shadow: 0 0 30px rgba(240,208,96,0.9); } }
+        .game-result-msg { background: linear-gradient(135deg, #0a0a0a, #1a0a0a) !important; border: 2px solid #10b981 !important; box-shadow: 0 0 15px rgba(16,185,129,0.4) !important; }
+
+        .reply-quote { background: rgba(0, 0, 0, 0.5); border-right: 3px solid #8b5cf6; padding: 4px 8px; border-radius: 4px; margin-bottom: 4px; font-size: 0.6rem; }
+        .reply-quote .rq-name { color: #a855f7; font-weight: bold; }
+        .reply-quote .rq-text { color: #ccc; }
+
+        .input-area { padding: 8px 10px; background: #111122; border-top: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; position: relative; }
+        .input-row { display: flex; gap: 6px; align-items: center; }
+        .emoji-btn { background: rgba(255,255,255,0.05); border: none; width: 36px; height: 36px; border-radius: 50%; color: #aaa; cursor: pointer; font-size: 1rem; flex-shrink: 0; }
+        .plus-btn { background: rgba(255,255,255,0.05); border: none; width: 36px; height: 36px; border-radius: 50%; color: #aaa; cursor: pointer; font-size: 1.1rem; flex-shrink: 0; transition: all 0.3s ease; }
+        .message-input { flex: 1; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 22px; padding: 9px 14px; color: #ddd; font-size: 0.85rem; font-family: inherit; }
+        .message-input:focus { outline: none; border-color: #8b5cf6; }
+        .send-btn { background: #8b5cf6; border: none; width: 36px; height: 36px; border-radius: 50%; color: white; cursor: pointer; flex-shrink: 0; font-size: 0.9rem; }
+        .reply-bar { display: none; background: rgba(139, 92, 246, 0.1); border-radius: 10px; padding: 5px 8px; align-items: center; justify-content: space-between; }
+        .reply-bar.show { display: flex; }
+        .reply-bar-info { display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0; }
+        .reply-bar-name { color: #a855f7; font-weight: bold; font-size: 0.65rem; }
+        .reply-bar-text { color: #888; font-size: 0.6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .reply-bar-close { color: #ef4444; cursor: pointer; padding: 2px 5px; font-size: 0.8rem; }
+        
+        .sticker-panel { 
+            position: fixed; 
+            bottom: 0; 
+            left: 0; 
+            width: 100%; 
+            background: rgba(10, 10, 20, 0.98); 
+            backdrop-filter: blur(15px);
+            border-top: 1px solid rgba(255,255,255,0.15);
+            border-radius: 20px 20px 0 0;
+            padding: 12px 8px; 
+            display: flex; 
+            gap: 8px; 
+            flex-wrap: wrap; 
+            justify-content: center;
+            align-items: center;
+            z-index: 10000; 
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            max-height: 220px;
+            overflow-y: auto;
+            box-shadow: 0 -5px 25px rgba(0,0,0,0.5);
+        }
+        .sticker-panel.show { 
+            transform: translateY(0); 
+        }
+        .sticker-option { 
+            width: 55px; 
+            height: 55px; 
+            border-radius: 15px; 
+            cursor: pointer; 
+            object-fit: cover; 
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: 0.2s; 
+            background: rgba(0,0,0,0.3);
+            padding: 4px;
+        }
+        .sticker-option:hover { 
+            border-color: #a855f7; 
+            transform: scale(1.05); 
+            background: rgba(139,92,246,0.2);
+        }
+        
+        .plus-menu { position: absolute; bottom: 65px; left: 50px; background: rgba(10,10,20,0.98); border-radius: 20px; padding: 6px; display: none; flex-direction: column; gap: 4px; z-index: 101; border: 1px solid rgba(255,255,255,0.1); min-width: 170px; }
+        .plus-menu.show { display: flex; }
+        .plus-menu-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: rgba(255,255,255,0.03); border-radius: 15px; cursor: pointer; color: #ccc; font-weight: 600; font-size: 0.8rem; transition: all 0.2s ease; border: none; font-family: inherit; width: 100%; text-align: right; }
+        .plus-menu-item:hover { background: rgba(139,92,246,0.2); color: white; }
+        .plus-menu-item .menu-icon { font-size: 1.2rem; width: 25px; text-align: center; }
+        .sidebar { position: fixed; top: 0; right: -260px; width: 240px; height: 100%; background: rgba(10,10,20,0.98); z-index: 2000; transition: 0.2s ease; padding: 50px 12px 20px; border-left: 1px solid rgba(255,255,255,0.08); overflow-y: auto; }
+        .sidebar.open { right: 0; }
+        .close-sidebar { position: absolute; top: 12px; left: 12px; background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #a855f7; }
+        .sidebar-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: rgba(255,255,255,0.03); border-radius: 25px; cursor: pointer; margin-bottom: 6px; color: #ccc; font-weight: 600; font-size: 0.8rem; }
+        .sidebar-item:hover { background: rgba(139,92,246,0.2); }
+        .sidebar-item.owner-only { background: rgba(192, 192, 192, 0.08); border: 1px solid rgba(192,192,192,0.2); }
+        .sidebar-badge { background: #ef4444; color: white; font-size: 0.55rem; padding: 1px 6px; border-radius: 10px; margin-right: auto; }
+        .online-count { color: #888; font-size: 0.6rem; margin-top: 12px; text-align: center; }
+        
+        .muted-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #1a1a0a, #0a0a00); z-index: 10002; display: none; align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 20px; }
+        .muted-screen .muted-icon { font-size: 5rem; margin-bottom: 20px; animation: mutePulse 1.5s infinite; }
+        @keyframes mutePulse { 0%,100% { transform: scale(1); opacity: 0.7; } 50% { transform: scale(1.1); opacity: 1; } }
+        .muted-screen h2 { color: #f59e0b; font-size: 1.5rem; margin-bottom: 10px; }
+        .muted-screen .muted-reason { color: #fbbf24; font-size: 1rem; margin-bottom: 15px; background: rgba(0,0,0,0.4); padding: 10px 20px; border-radius: 30px; display: inline-block; }
+        .muted-screen .muted-timer { color: #f0d060; font-size: 2rem; font-weight: bold; margin: 15px 0; direction: ltr; }
+        .muted-screen p { color: #f87171; font-size: 0.9rem; margin-top: 20px; }
+        .muted-screen .muted-note { color: #aaa; font-size: 0.7rem; margin-top: 30px; }
+        
+        .banned-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #1a0000, #0a0000); z-index: 10001; display: none; align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 20px; }
+        .banned-screen .ban-icon { font-size: 5rem; margin-bottom: 20px; animation: banPulse 1.5s infinite; }
+        @keyframes banPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .banned-screen h2 { color: #ef4444; font-size: 1.5rem; margin-bottom: 10px; }
+        .banned-screen p { color: #f87171; font-size: 0.9rem; }
+        
+        .notification-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); z-index: 6999; display: none; }
+        .notification-card { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: linear-gradient(135deg, #1a1030, #2d1b69); border: 2px solid #f0d060; border-radius: 20px; padding: 20px; width: 90%; max-width: 380px; z-index: 7000; text-align: center; box-shadow: 0 0 40px rgba(240, 208, 96, 0.5); animation: cardBounce 0.4s ease; display: none; }
+        @keyframes cardBounce { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; } 80% { transform: translate(-50%, -50%) scale(1.05); } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+        .notif-icon { font-size: 2.5rem; margin-bottom: 8px; }
+        .notif-title { color: #f0d060; font-size: 0.9rem; font-weight: bold; margin-bottom: 10px; }
+        .notif-message { color: white; font-size: 1rem; font-weight: 600; margin-bottom: 12px; line-height: 1.6; }
+        .notif-sender { color: #aaa; font-size: 0.7rem; margin-bottom: 15px; }
+        .notif-close-btn { background: rgba(255,255,255,0.1); border: 1px solid #f0d060; color: #f0d060; padding: 10px 25px; border-radius: 50px; cursor: pointer; font-weight: bold; font-size: 0.85rem; }
+        .send-notif-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); z-index: 8000; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .send-notif-card { background: linear-gradient(135deg, #0a0a0a, #1a1a1a); border: 2px solid #f0d060; border-radius: 25px; padding: 25px; width: 100%; max-width: 420px; text-align: center; box-shadow: 0 0 30px rgba(240, 208, 96, 0.3); }
+        .send-notif-card h3 { color: #f0d060; margin-bottom: 15px; }
+        .send-notif-card textarea { width: 100%; height: 100px; background: rgba(255,255,255,0.08); border: 1px solid #f0d060; border-radius: 15px; padding: 12px; color: white; font-family: inherit; font-size: 0.9rem; resize: none; margin-bottom: 15px; }
+        .send-notif-btn { background: linear-gradient(135deg, #f0d060, #c0a030); border: none; padding: 12px 30px; border-radius: 50px; color: #000; font-weight: bold; cursor: pointer; width: 100%; font-size: 0.9rem; margin-bottom: 8px; }
+        .cancel-notif-btn { background: rgba(255,255,255,0.1); border: none; padding: 10px; border-radius: 50px; color: white; cursor: pointer; width: 100%; }
+        .bot-control-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); z-index: 8001; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .bot-control-card { background: linear-gradient(135deg, #0a0a0a, #1a1a1a); border: 2px solid #10b981; border-radius: 25px; padding: 25px; width: 100%; max-width: 450px; max-height: 85vh; overflow-y: auto; text-align: center; box-shadow: 0 0 30px rgba(16, 185, 129, 0.3); }
+        .bot-control-card h3 { color: #10b981; margin-bottom: 15px; }
+        .bot-status { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 15px; }
+        .bot-status-dot { width: 12px; height: 12px; border-radius: 50%; background: #ef4444; }
+        .bot-status-dot.active { background: #10b981; animation: onlinePulse 1.5s infinite; }
+        .toggle-btn { padding: 10px 25px; border: none; border-radius: 50px; cursor: pointer; font-weight: bold; font-size: 0.85rem; margin: 5px; }
+        .toggle-enable { background: #10b981; color: white; }
+        .toggle-disable { background: #ef4444; color: white; }
+        .bot-poem-list { max-height: 200px; overflow-y: auto; margin: 10px 0; text-align: right; }
+        .bot-poem-item { background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 10px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; color: white; font-size: 0.8rem; }
+        .bot-poem-item button { background: #ef4444; border: none; color: white; width: 25px; height: 25px; border-radius: 50%; cursor: pointer; font-size: 0.7rem; }
+        .bot-add-area { display: flex; gap: 8px; margin-top: 10px; }
+        .bot-add-area input { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid #10b981; border-radius: 25px; padding: 10px 15px; color: white; font-family: inherit; }
+        .bot-add-area button { background: #10b981; border: none; width: 40px; height: 40px; border-radius: 50%; color: white; cursor: pointer; font-size: 1.2rem; }
+        .btn-close-bot { background: rgba(255,255,255,0.1); border: none; padding: 10px; border-radius: 50px; color: white; cursor: pointer; margin-top: 10px; width: 100%; }
+        .pending-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); z-index: 6000; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .pending-modal { background: linear-gradient(135deg, #0a0a0a, #1a1a1a); border: 2px solid #c0c0c0; border-radius: 25px; padding: 25px; width: 100%; max-width: 420px; max-height: 80vh; overflow-y: auto; text-align: center; }
+        .pending-modal h3 { color: white; margin-bottom: 15px; }
+        .pending-card { background: rgba(255,255,255,0.05); border-radius: 15px; padding: 12px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        .pending-card img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid #8b5cf6; }
+        .pending-info { flex: 1; text-align: right; }
+        .pending-info .p-name { color: white; font-weight: bold; font-size: 0.85rem; }
+        .pending-info .p-bio { color: #aaa; font-size: 0.7rem; }
+        .pending-actions { display: flex; gap: 6px; }
+        .btn-accept { background: #10b981; color: white; border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; }
+        .btn-reject { background: #ef4444; color: white; border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; }
+        .btn-close-pending { background: rgba(255,255,255,0.1); border: none; padding: 10px; border-radius: 50px; color: white; cursor: pointer; margin-top: 10px; width: 100%; }
+        .waiting-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #0f0c1f, #1a1030); z-index: 10000; display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
+        .waiting-card { background: rgba(15, 12, 31, 0.95); border-radius: 30px; padding: 30px; text-align: center; border: 1px solid #8b5cf6; }
+        .waiting-card h2 { color: white; }
+        .waiting-card p { color: #a855f7; }
+        .waiting-card .spinner { font-size: 3rem; animation: spin 1s linear infinite; margin-bottom: 15px; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .profile-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px); z-index: 5000; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .profile-modal-content { border-radius: 32px; width: 100%; max-width: 380px; position: relative; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
+        .profile-default { background: linear-gradient(135deg, #1e1b4b, #2d1b69); }
+        .profile-owner { background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a0a 100%) !important; border: 2px solid #e8d030 !important; }
+        .profile-coowner { background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a0a 100%) !important; border: 2px solid #c0c0c0 !important; }
+        .profile-super { background: linear-gradient(135deg, #1a1500 0%, #2d2200 50%, #1a1500 100%) !important; border: 2px solid #c0a030 !important; }
+        .profile-admin { background: linear-gradient(135deg, #0a1020 0%, #0a1a30 50%, #0a1020 100%) !important; border: 2px solid #3b82f6 !important; }
+        .profile-cover { width: 100%; height: 150px; position: relative; overflow: hidden; }
+        .profile-cover img { width: 100%; height: 100%; object-fit: cover; }
+        .cover-default { background: linear-gradient(135deg, #8b5cf6, #a855f7); }
+        .cover-owner { background: linear-gradient(135deg, #0a0a0a 0%, #2a2a2a 30%, #1a1a1a 50%, #2a2a2a 70%, #0a0a0a 100%) !important; background-size: 200% 200% !important; animation: coverShine 3s ease-in-out infinite !important; }
+        .cover-coowner { background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 30%, #1a1a1a 50%, #2a2a2a 70%, #1a1a1a 100%) !important; background-size: 200% 200% !important; animation: coverShine 3s ease-in-out infinite !important; }
+        .cover-super { background: linear-gradient(135deg, #1a1500 0%, #4a3800 30%, #2d2200 50%, #4a3800 70%, #1a1500 100%) !important; background-size: 200% 200% !important; animation: coverShine 3s ease-in-out infinite !important; }
+        .cover-admin { background: linear-gradient(135deg, #0a1020 0%, #1a3060 30%, #0a1a40 50%, #1a3060 70%, #0a1020 100%) !important; background-size: 200% 200% !important; animation: coverShine 3s ease-in-out infinite !important; }
+        @keyframes coverShine { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .profile-avatar-wrapper { position: absolute; top: 100px; left: 50%; transform: translateX(-50%); z-index: 10; }
+        .profile-avatar { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; background: #1e1b4b; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3); }
+        .avatar-default { border: 4px solid white; }
+        .avatar-owner { border: 4px solid #f0d060 !important; }
+        .avatar-coowner { border: 4px solid #e8e8e8 !important; }
+        .avatar-super { border: 4px solid #f0d060 !important; }
+        .avatar-admin { border: 4px solid #60a5fa !important; }
+        .profile-info { padding: 60px 20px 25px; text-align: center; }
+        .profile-name { font-size: 1.4rem; font-weight: 800; color: white; margin-bottom: 8px; }
+        .name-owner { color: #f0d060 !important; }
+        .name-coowner { color: #e8e8e8 !important; }
+        .name-super { color: #f0d060 !important; }
+        .name-admin { color: #60a5fa !important; }
+        .profile-rank-badge { display: inline-block; padding: 5px 15px; border-radius: 30px; font-size: 0.8rem; font-weight: bold; margin: 8px auto 12px; }
+        .badge-owner { background: linear-gradient(135deg, #0a0a0a, #1a1a1a) !important; color: #f0d060 !important; border: 2px solid #e8d030 !important; }
+        .badge-coowner { background: linear-gradient(135deg, #1a1a1a, #0a0a0a) !important; color: #e8e8e8 !important; border: 2px solid #c0c0c0 !important; }
+        .badge-super { background: linear-gradient(135deg, #1a1500, #2d2200) !important; color: #f0d060 !important; border: 2px solid #c0a030 !important; }
+        .badge-admin { background: linear-gradient(135deg, #0a1020, #0a1a30) !important; color: #60a5fa !important; border: 2px solid #3b82f6 !important; }
+        .badge-vip { background: #10b981; color: white; }
+        .badge-default { background: #ec4899; color: white; }
+        .profile-details { border-radius: 24px; padding: 15px; margin-top: 15px; }
+        .details-default { background: rgba(255, 255, 255, 0.08); }
+        .details-owner { background: rgba(10, 10, 10, 0.8) !important; border: 1px solid #e8d030 !important; }
+        .details-coowner { background: rgba(20, 20, 20, 0.8) !important; border: 1px solid #c0c0c0 !important; }
+        .details-super { background: rgba(20, 15, 0, 0.8) !important; border: 1px solid #c0a030 !important; }
+        .details-admin { background: rgba(10, 16, 32, 0.8) !important; border: 1px solid #3b82f6 !important; }
+        .profile-detail-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .profile-detail-item:last-child { border-bottom: none; }
+        .detail-icon { width: 35px; font-size: 1.1rem; text-align: center; }
+        .icon-default { color: #a855f7; }
+        .icon-owner { color: #f0d060 !important; }
+        .icon-coowner { color: #c0c0c0 !important; }
+        .icon-super { color: #c0a030 !important; }
+        .icon-admin { color: #3b82f6 !important; }
+        .detail-text { flex: 1; color: white; font-size: 0.9rem; text-align: right; }
+        .detail-label { font-size: 0.7rem; color: #aaa; display: block; }
+        .close-profile-btn { position: absolute; top: 15px; left: 15px; background: rgba(0, 0, 0, 0.5); border: none; width: 35px; height: 35px; border-radius: 50%; color: white; cursor: pointer; z-index: 20; }
+        .offline-banner { position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); background: #dc2626; color: white; padding: 4px 12px; border-radius: 25px; font-size: 0.65rem; z-index: 1500; display: none; }
+        .delete-alert { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: linear-gradient(135deg, #dc2626, #b91c1c); color: white; padding: 20px 30px; border-radius: 30px; text-align: center; z-index: 10000; box-shadow: 0 10px 40px rgba(0,0,0,0.3); animation: alertPulse 0.5s ease; font-weight: bold; }
+        @keyframes alertPulse { 0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+        .login-fullscreen, .edit-fullscreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #0f0c1f, #1a1030); z-index: 10001; display: flex; align-items: center; justify-content: center; overflow-y: auto; padding: 20px; }
+        .login-card-custom, .edit-card-custom { background: rgba(15, 12, 31, 0.95); border-radius: 40px; padding: 30px 25px; width: 100%; max-width: 500px; text-align: center; border: 1px solid #8b5cf6; margin: auto; }
+        .private-chat-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0a0a0f; z-index: 9000; display: none; flex-direction: column; }
+        .private-chat-card { width: 100%; height: 100%; display: flex; flex-direction: column; background: #0d0d1a; }
+        .private-chat-header { padding: 10px 12px; background: #111122; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); flex-shrink: 0; }
+        .back-to-public-btn { background: rgba(255,255,255,0.05); border: 1px solid #a855f7; color: #ccc; padding: 7px 14px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; display: flex; align-items: center; gap: 5px; }
+        .private-chat-user-info { display: flex; align-items: center; gap: 8px; color: white; font-weight: bold; }
+        .private-chat-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid #8b5cf6; }
+        .private-messages-container { flex: 1; overflow-y: auto; padding: 10px 8px; display: flex; flex-direction: column; gap: 10px; }
+        .private-input-area { padding: 8px 10px; background: #111122; border-top: 1px solid rgba(255,255,255,0.08); display: flex; gap: 6px; flex-shrink: 0; }
+        .private-message-input { flex: 1; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 22px; padding: 9px 14px; color: #ddd; font-family: inherit; }
+        .private-send-btn { background: #8b5cf6; border: none; width: 36px; height: 36px; border-radius: 50%; color: white; cursor: pointer; }
+        .profile-contact-btn { display: block; width: 100%; margin-top: 15px; padding: 10px; background: linear-gradient(135deg, #3b82f6, #2563eb); border: none; border-radius: 25px; color: white; cursor: pointer; font-weight: bold; font-size: 0.9rem; }
+        .profile-contact-btn i { margin-left: 8px; }
+        .private-chats-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 6500; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .private-chats-modal { background: linear-gradient(135deg, #0a0a0a, #1a1a1a); border: 2px solid #8b5cf6; border-radius: 25px; padding: 25px; width: 100%; max-width: 420px; max-height: 80vh; overflow-y: auto; text-align: center; }
+        .private-chats-modal h3 { color: white; margin-bottom: 15px; }
+        .private-chat-item { display: flex; align-items: center; gap: 10px; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 15px; margin-bottom: 8px; cursor: pointer; }
+        .private-chat-item img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid #8b5cf6; }
+        .private-chat-item .pc-name { color: white; font-weight: bold; flex: 1; text-align: right; }
+        .msg-name.name-glow-gold { color: #f0d060 !important; text-shadow: 0 0 14px #f0d060, 0 0 28px #c0a030, 0 0 42px #f0d060; font-weight: 900 !important; }
+        .msg-name.name-glow-cyan { color: #00ffff !important; text-shadow: 0 0 14px #00ffff, 0 0 28px #00cccc, 0 0 42px #00ffff; font-weight: 900 !important; }
+        .msg-name.name-glow-pink { color: #ff69b4 !important; text-shadow: 0 0 14px #ff69b4, 0 0 28px #ff1493, 0 0 42px #ff69b4; font-weight: 900 !important; }
+        .msg-name.name-glow-green { color: #00ff88 !important; text-shadow: 0 0 14px #00ff88, 0 0 28px #00cc66, 0 0 42px #00ff88; font-weight: 900 !important; }
+        .msg-name.name-glow-purple { color: #d4a5ff !important; text-shadow: 0 0 14px #b366ff, 0 0 28px #9900ff, 0 0 42px #b366ff; font-weight: 900 !important; }
+        .msg-name.name-glow-rainbow { background: linear-gradient(135deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff) !important; background-clip: text !important; -webkit-background-clip: text !important; color: transparent !important; text-shadow: 0 0 12px rgba(255,255,255,0.4); font-weight: 900 !important; animation: rainbow-text 2s linear infinite; }
+        .msg-name.name-glow-neon-white { color: #ffffff !important; text-shadow: 0 0 10px #ffffff, 0 0 20px #ffffff, 0 0 30px #cccccc, 0 0 40px #ffffff; font-weight: 900 !important; }
+        .msg-name.name-glow-neon-orange { color: #ff8c00 !important; text-shadow: 0 0 14px #ff8c00, 0 0 28px #ff6600, 0 0 42px #ff8c00; font-weight: 900 !important; }
+        .msg-name.name-glow-neon-red { color: #ff2222 !important; text-shadow: 0 0 14px #ff2222, 0 0 28px #cc0000, 0 0 42px #ff2222; font-weight: 900 !important; }
+        .msg-name.name-glow-neon-blue { color: #4488ff !important; text-shadow: 0 0 14px #4488ff, 0 0 28px #2266dd, 0 0 42px #4488ff; font-weight: 900 !important; }
+        .msg-name.name-glow-fire { color: #ff4400 !important; text-shadow: 0 0 8px #ff4400, 0 0 16px #ff8800, 0 0 24px #ffcc00, 0 0 32px #ff4400; font-weight: 900 !important; animation: fire-flicker 0.1s infinite alternate; }
+        @keyframes fire-flicker { 0% { text-shadow: 0 0 8px #ff4400, 0 0 16px #ff8800, 0 0 24px #ffcc00; } 100% { text-shadow: 0 0 12px #ff5500, 0 0 20px #ff9900, 0 0 30px #ffdd00; } }
+        .msg-name.name-glow-ice { color: #aaddff !important; text-shadow: 0 0 10px #aaddff, 0 0 20px #88ccff, 0 0 30px #ffffff; font-weight: 900 !important; }
+        .msg-name.name-glow-galaxy { background: linear-gradient(135deg, #ff00cc, #3333ff, #00ccff, #9933ff) !important; background-clip: text !important; -webkit-background-clip: text !important; color: transparent !important; text-shadow: 0 0 15px rgba(255,255,255,0.5); font-weight: 900 !important; animation: rainbow-text 3s linear infinite; }
+        @keyframes rainbow-text { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+        .user-colors-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); z-index: 8002; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .user-colors-card { background: linear-gradient(135deg, #0a0a0a, #1a1a1a); border: 2px solid #f0d060; border-radius: 25px; padding: 25px; width: 100%; max-width: 450px; max-height: 85vh; overflow-y: auto; text-align: center; box-shadow: 0 0 30px rgba(240, 208, 96, 0.3); }
+        .user-colors-card h3 { color: #f0d060; margin-bottom: 15px; }
+        .user-list-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 12px; margin-bottom: 6px; flex-wrap: wrap; }
+        .user-list-info { display: flex; align-items: center; gap: 8px; flex: 1; text-align: right; min-width: 100px; }
+        .user-list-info img { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; border: 2px solid #8b5cf6; }
+        .user-list-name { color: white; font-weight: bold; font-size: 0.8rem; }
+        .user-list-color-dot { width: 15px; height: 15px; border-radius: 50%; margin: 0 5px; }
+        .color-select { background: rgba(255,255,255,0.1); border: 1px solid #ccc; color: white; padding: 5px 10px; border-radius: 20px; font-family: inherit; font-size: 0.7rem; cursor: pointer; }
+        .remove-color-btn { background: #ef4444; border: none; color: white; width: 25px; height: 25px; border-radius: 50%; cursor: pointer; font-size: 0.6rem; }
+        .btn-close-colors { background: rgba(255,255,255,0.1); border: none; padding: 10px; border-radius: 50px; color: white; cursor: pointer; margin-top: 10px; width: 100%; }
+        
+        .card-colors-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); z-index: 8003; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .card-colors-card { background: linear-gradient(135deg, #0a0a0a, #1a1a1a); border: 2px solid #f0d060; border-radius: 25px; padding: 25px; width: 100%; max-width: 550px; max-height: 85vh; overflow-y: auto; text-align: center; box-shadow: 0 0 30px rgba(240, 208, 96, 0.3); }
+        .card-colors-card h3 { color: #f0d060; margin-bottom: 15px; font-size: 1rem; }
+        .card-color-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 15px; margin-bottom: 8px; flex-wrap: wrap; }
+        .card-color-info { display: flex; align-items: center; gap: 8px; flex: 1; text-align: right; min-width: 120px; }
+        .card-color-info img { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; border: 2px solid #8b5cf6; }
+        .card-color-name { color: white; font-weight: bold; font-size: 0.75rem; }
+        .card-color-buttons { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+        .card-color-btn { width: 32px; height: 32px; border-radius: 10px; cursor: pointer; border: 2px solid transparent; transition: all 0.2s; background-size: cover; }
+        .card-color-btn:hover { transform: scale(1.1); border-color: white; }
+        .card-color-btn.active { border-color: #f0d060; box-shadow: 0 0 8px #f0d060; }
+        .btn-close-card-colors { background: rgba(255,255,255,0.1); border: none; padding: 10px; border-radius: 50px; color: white; cursor: pointer; margin-top: 15px; width: 100%; }
+        
+        .scrabble-game-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 30% 10%, #0a0020, #010005); z-index: 9500; display: none; align-items: center; justify-content: center; flex-direction: column; }
+        .scrabble-game-overlay.show { display: flex; }
+        .scrabble-game-container { width: 92%; max-width: 550px; background: rgba(10, 0, 30, 0.85); backdrop-filter: blur(14px); border-radius: 48px; padding: 18px 16px 24px; box-shadow: 0 0 30px #b000ff, inset 0 1px 1px rgba(255,255,255,0.1); text-align: center; border: 1px solid #c85bff; }
+        .scrabble-game-container h3 { font-size: 1.5rem; color: #f0b3ff; text-shadow: 0 0 12px #c44eff; margin-bottom: 5px; }
+        .scrambled-word { background: #0f0024; padding: 14px 10px; border-radius: 48px; margin: 12px 0; font-size: 2rem; font-weight: 800; letter-spacing: 6px; color: #f0b3ff; border: 2px solid #cd5eff; box-shadow: 0 0 18px #aa33ff; font-family: monospace; }
+        .scrabble-answer-area input { width: 85%; padding: 12px 16px; font-size: 1.1rem; text-align: center; border: 2px solid #bc4eff; border-radius: 60px; background: #13002a; color: #f0dbff; font-family: monospace; }
+        .scrabble-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 12px 0; }
+        .scrabble-buttons button { background: linear-gradient(145deg, #6a00c9, #38006b); border: none; padding: 10px 20px; border-radius: 46px; color: #f2e2ff; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+        .scrabble-hints-area { background: #1e063eb3; border-radius: 70px; padding: 8px 10px; margin: 10px 0; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+        .scrabble-hint-btn { background: #491e8a; font-size: 13px; padding: 8px 16px; border-radius: 46px; color: white; border: none; cursor: pointer; }
+        .scrabble-hint-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .scrabble-feedback { font-size: 16px; margin: 10px 0; padding: 10px; border-radius: 40px; background: #1f0b31e0; color: #e5bcff; min-height: 60px; }
+        .scrabble-score-box { display: flex; justify-content: space-between; align-items: center; background: #0d001f; border-radius: 60px; padding: 6px 15px; margin-top: 10px; gap: 10px; flex-wrap: wrap; }
+        .scrabble-score, .scrabble-remaining-hints { font-size: 14px; font-weight: bold; background: #2c1052; padding: 6px 14px; border-radius: 32px; display: inline-flex; align-items: center; gap: 8px; color: #efc3ff; }
+        .scrabble-close-btn { background: rgba(239,68,68,0.2); border: 1px solid #ef4444; color: #ef4444; padding: 8px 20px; border-radius: 50px; cursor: pointer; margin-top: 10px; font-weight: bold; }
+        
+        .game-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 9500; display: none; align-items: center; justify-content: center; flex-direction: column; }
+        .game-overlay.show { display: flex; }
+        .game-container-inner { background: linear-gradient(135deg, #0d0d1a 0%, #1a1030 50%, #0d0d1a 100%); border-radius: 24px; border: 2px solid rgba(240,208,96,0.3); box-shadow: 0 0 40px rgba(168,85,247,0.3); padding: 20px; text-align: center; width: 92vw; max-width: 380px; }
+        .game-board { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 5px; width: 100%; max-width: 280px; aspect-ratio: 1; margin: 15px auto; background: rgba(255,255,255,0.03); border-radius: 14px; padding: 5px; }
+        .game-cell { background: rgba(255,255,255,0.04); border-radius: 10px; border: 2px solid rgba(255,255,255,0.08); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: 900; transition: all 0.2s ease; color: white; }
+        .game-cell.locked { cursor: not-allowed; opacity: 0.5; }
+        .game-cell.x-cell { color: #f0d060; text-shadow: 0 0 15px #f0d060; }
+        .game-cell.o-cell { color: #a855f7; text-shadow: 0 0 15px #a855f7; }
+        .game-cell.win-cell { background: rgba(16,185,129,0.3) !important; border-color: #10b981 !important; animation: winGlow 0.6s ease-in-out infinite; }
+        @keyframes winGlow { 0%,100%{box-shadow:0 0 15px rgba(16,185,129,0.4)} 50%{box-shadow:0 0 35px rgba(16,185,129,0.8)}}
+        .game-close-btn { background: rgba(239,68,68,0.2); border: 1px solid #ef4444; color: #ef4444; padding: 10px 25px; border-radius: 50px; cursor: pointer; font-family: inherit; font-weight: 700; margin-top: 10px; }
+        .game-search-btn { background: linear-gradient(135deg, #f0d060, #c0a030); border: none; padding: 12px 25px; border-radius: 50px; color: #000; font-weight: 900; cursor: pointer; font-family: inherit; font-size: 0.9rem; margin-top: 10px; animation: joinPulse 1.5s ease-in-out infinite; }
+        @keyframes joinPulse { 0%, 100% { box-shadow: 0 0 10px rgba(240,208,96,0.5); } 50% { box-shadow: 0 0 30px rgba(240,208,96,0.9); } }
+        .game-waiting-text { color: #f0d060; font-size: 0.85rem; margin-top: 10px; animation: waitPulse 1.5s ease-in-out infinite; }
+        @keyframes waitPulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+        .game-cancel-search-btn { background: rgba(239,68,68,0.2); border: 1px solid #ef4444; color: #f87171; padding: 8px 20px; border-radius: 50px; cursor: pointer; font-family: inherit; font-size: 0.75rem; margin-top: 8px; }
+
+        .watch-bot-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); z-index: 8004; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .watch-bot-card { background: linear-gradient(135deg, #0a0a0a, #1a1a1a); border: 2px solid #f0d060; border-radius: 25px; padding: 25px; width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto; text-align: center; box-shadow: 0 0 30px rgba(240, 208, 96, 0.3); }
+        .watch-bot-card h3 { color: #f0d060; margin-bottom: 15px; }
+        .watch-bot-status { display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        .watch-bot-status-dot { width: 12px; height: 12px; border-radius: 50%; background: #ef4444; display: inline-block; }
+        .watch-bot-status-dot.active { background: #10b981; }
+        .watch-bot-banned-words { background: rgba(255,255,255,0.05); border-radius: 15px; padding: 10px; margin: 15px 0; max-height: 150px; overflow-y: auto; }
+        .banned-word-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.08); padding: 6px 10px; border-radius: 20px; margin-bottom: 5px; }
+        .banned-word-item span { color: #ff8888; font-weight: bold; }
+        .banned-word-item button { background: #ef4444; border: none; color: white; width: 25px; height: 25px; border-radius: 50%; cursor: pointer; }
+        .watch-bot-add-word { display: flex; gap: 8px; margin-top: 10px; }
+        .watch-bot-add-word input { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid #f0d060; border-radius: 25px; padding: 8px 12px; color: white; }
+        .watch-bot-add-word button { background: #10b981; border: none; padding: 8px 15px; border-radius: 25px; color: white; cursor: pointer; }
+        .watch-bot-muted-list { background: rgba(255,255,255,0.05); border-radius: 15px; padding: 10px; margin: 15px 0; max-height: 150px; overflow-y: auto; }
+        .muted-user-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.08); padding: 6px 10px; border-radius: 20px; margin-bottom: 5px; }
+        .muted-user-item span { color: #ffaa44; }
+        .muted-user-item button { background: #ef4444; border: none; color: white; width: 25px; height: 25px; border-radius: 50%; cursor: pointer; }
+        .btn-close-watch-bot { background: rgba(255,255,255,0.1); border: none; padding: 10px; border-radius: 50px; color: white; cursor: pointer; margin-top: 15px; width: 100%; }
+
+        .ai-settings-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); z-index: 8005; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .ai-settings-card { background: linear-gradient(135deg, #0a0a0a, #1a1a1a); border: 2px solid #10b981; border-radius: 25px; padding: 25px; width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto; text-align: center; box-shadow: 0 0 30px rgba(16,185,129,0.3); }
+        .ai-settings-card h3 { color: #10b981; margin-bottom: 15px; }
+        .ai-setting-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); padding: 12px; border-radius: 15px; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+        .ai-setting-label { color: white; font-weight: bold; text-align: right; }
+        .ai-setting-control { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .ai-setting-control input, .ai-setting-control select { background: rgba(255,255,255,0.1); border: 1px solid #10b981; border-radius: 20px; padding: 8px 12px; color: white; font-family: inherit; }
+        .ai-setting-control button { background: #ef4444; border: none; color: white; padding: 8px 15px; border-radius: 20px; cursor: pointer; }
+        .ai-violators-list { background: rgba(255,255,255,0.05); border-radius: 15px; padding: 10px; margin: 15px 0; max-height: 200px; overflow-y: auto; }
+        .violator-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.08); padding: 8px 12px; border-radius: 20px; margin-bottom: 5px; }
+        .violator-item span { color: #ffaa44; font-size: 0.8rem; }
+        .violator-item button { background: #10b981; border: none; color: white; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; }
+        .btn-close-ai-settings { background: rgba(255,255,255,0.1); border: none; padding: 10px; border-radius: 50px; color: white; cursor: pointer; margin-top: 15px; width: 100%; }
+        .toggle-switch { width: 50px; height: 24px; background: #555; border-radius: 25px; display: inline-block; position: relative; cursor: pointer; }
+        .toggle-switch.active { background: #10b981; }
+        .toggle-switch span { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: white; border-radius: 50%; transition: 0.2s; }
+        .toggle-switch.active span { left: 28px; }
+
+        .confirm-delete-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 8050; display: none; align-items: center; justify-content: center; }
+        .confirm-delete-card { background: linear-gradient(135deg, #1a0a0a, #2a0a0a); border: 2px solid #ef4444; border-radius: 25px; padding: 25px; max-width: 350px; text-align: center; }
+        .confirm-delete-card h3 { color: #ef4444; margin-bottom: 15px; }
+        .confirm-delete-card p { color: white; margin-bottom: 20px; }
+        .confirm-delete-buttons { display: flex; gap: 15px; justify-content: center; }
+        .confirm-delete-buttons button { padding: 10px 25px; border-radius: 50px; cursor: pointer; font-weight: bold; }
+        .confirm-delete-yes { background: #ef4444; border: none; color: white; }
+        .confirm-delete-no { background: rgba(255,255,255,0.1); border: 1px solid #ccc; color: white; }
+        
+        .unmute-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); z-index: 8006; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .unmute-card { background: linear-gradient(135deg, #0a0a0a, #1a1a1a); border: 2px solid #f0d060; border-radius: 25px; padding: 25px; width: 100%; max-width: 450px; max-height: 85vh; overflow-y: auto; text-align: center; box-shadow: 0 0 30px rgba(240, 208, 96, 0.3); }
+        .unmute-card h3 { color: #f0d060; margin-bottom: 15px; }
+        .unmute-list { background: rgba(255,255,255,0.05); border-radius: 15px; padding: 10px; margin: 15px 0; max-height: 300px; overflow-y: auto; }
+        .unmute-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.08); padding: 10px; border-radius: 20px; margin-bottom: 8px; }
+        .unmute-item span { color: #ffaa44; font-size: 0.8rem; flex: 1; text-align: right; }
+        .unmute-item button { background: #10b981; border: none; color: white; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; }
+        .btn-close-unmute { background: rgba(255,255,255,0.1); border: none; padding: 10px; border-radius: 50px; color: white; cursor: pointer; margin-top: 15px; width: 100%; }
+        .no-muted-users { color: #888; padding: 20px; text-align: center; }
+
+        /* ===== ميزة يوتيوب الجديدة ===== */
+        .youtube-search-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.96);
+            backdrop-filter: blur(10px);
+            z-index: 11000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .youtube-search-card {
+            background: linear-gradient(145deg, #0f0f1f, #05050f);
+            border-radius: 40px;
+            width: 100%;
+            max-width: 550px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 20px;
+            border: 1px solid #ff3333;
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.2);
+        }
+        .youtube-search-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .youtube-search-header h3 {
+            color: #ff4444;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .youtube-search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .youtube-search-box input {
+            flex: 1;
+            padding: 12px 18px;
+            border-radius: 60px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid #ff3333;
+            color: white;
+            font-size: 0.9rem;
+        }
+        .youtube-search-box button {
+            background: #ff0000;
+            border: none;
+            padding: 0 25px;
+            border-radius: 60px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .youtube-search-box button:hover {
+            background: #cc0000;
+            transform: scale(1.02);
+        }
+        .youtube-results-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 55vh;
+            overflow-y: auto;
+            padding: 5px;
+        }
+        .youtube-video-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+        .youtube-video-card:hover {
+            background: rgba(255, 0, 0, 0.15);
+            border-color: #ff5555;
+            transform: scale(1.01);
+        }
+        .youtube-video-card img {
+            width: 90px;
+            height: 70px;
+            border-radius: 16px;
+            object-fit: cover;
+        }
+        .youtube-video-info {
+            flex: 1;
+            text-align: right;
+        }
+        .youtube-video-title {
+            color: white;
+            font-weight: bold;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+        }
+        .youtube-video-channel {
+            color: #ff8888;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .youtube-close-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #ff3333;
+            padding: 10px;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .youtube-close-btn:hover {
+            background: rgba(255, 0, 0, 0.3);
+        }
+        .youtube-embed {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 16px;
+            margin: 5px 0;
+        }
+        .youtube-embed iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+<div class="splash-screen" id="splashScreen">
+    <div class="stars"><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div></div>
+    <div class="logo-container"><div class="golden-ring"></div><div class="golden-ring2"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><img src="https://i.ibb.co/q3z8m6XV/file-00000000a9b0724397e51794d9930109.png" class="logo-image" alt="عشق بغداد"></div>
+    <div class="phrase-container"><p class="phrase-text">فإن جعلتني الكرامه وحيدا<br>لا أمانع ؟</p></div>
+    <div class="loading-bar-container"><div class="loading-bar"></div></div>
+</div>
+
+<div class="muted-screen" id="mutedScreen">
+    <div class="muted-icon">🔇</div>
+    <h2>تم كتمك</h2>
+    <div class="muted-reason" id="mutedReason">السبب: مخالفة القوانين</div>
+    <div class="muted-timer" id="mutedTimer">60:00</div>
+    <p>⏳ لا يمكنك استخدام الدردشة حتى انتهاء المدة</p>
+    <div class="muted-note">🚫 تم كتمك من قبل بوت المراقبة</div>
+</div>
+
+<div class="banned-screen" id="bannedScreen"><div class="ban-icon">🚫</div><h2>تم حظرك</h2><p>لقد تم حظرك من قبل الإدارة<br>لا يمكنك استخدام التطبيق حالياً</p></div>
+
+<div id="chatApp" style="display: none;">
+    <div class="app-wrapper"><div class="chat-card">
+        <div class="chat-header"><div class="logo"><img src="https://i.ibb.co/mFzJXY5z/file-00000000a9b0724397e51794d9930109.png" class="chat-icon"><h2>عشق بغداد</h2></div><div class="header-buttons"><button class="private-chats-btn" id="privateChatsBtn"><i class="fas fa-comments"></i><span id="privateChatsBadge" class="private-chats-badge">0</span></button><button class="icon-btn" id="menuBtn"><i class="fas fa-bars"></i></button></div></div>
+        <div class="user-area"><img id="headerAvatar" class="user-avatar" src=""><span class="user-name" id="headerName">...</span><span class="online-dot"></span></div>
+        <div id="messagesContainer" class="messages-container"><div style="text-align: center; color: #888; padding: 30px;">✨ مرحباً بك في عشق بغداد</div></div>
+        <div class="input-area" id="inputArea">
+            <div class="reply-bar" id="replyBar"><div class="reply-bar-info"><i class="fas fa-reply" style="color:#a855f7;font-size:0.7rem;"></i><span class="reply-bar-name" id="replyBarName"></span><span class="reply-bar-text" id="replyBarText"></span></div><span class="reply-bar-close" onclick="cancelReply()"><i class="fas fa-times"></i></span></div>
+            <div class="input-row">
+                <button class="emoji-btn" id="stickerBtn"><i class="far fa-smile-wink"></i></button>
+                <button class="plus-btn" id="plusBtn"><i class="fas fa-plus"></i></button>
+                <input type="text" id="messageInput" class="message-input" placeholder="اكتب رسالتك...">
+                <button class="send-btn" id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+            </div>
+            <div class="plus-menu" id="plusMenu">
+                <button class="plus-menu-item" onclick="openGameXO()"><span class="menu-icon">🎮</span> لعبة X-O</button>
+                <button class="plus-menu-item" onclick="openScrabbleGame()"><span class="menu-icon">🔤</span> فك الحروف</button>
+                <button class="plus-menu-item" onclick="openYouTubeSearch()"><span class="menu-icon"><i class="fab fa-youtube"></i></span> يوتيوب</button>
+            </div>
+        </div>
+        <div id="stickerPanel" class="sticker-panel"></div>
+    </div></div>
+    <div class="sidebar" id="sidebar"><button class="close-sidebar" id="closeSidebar"><i class="fas fa-times"></i></button><div class="sidebar-item" id="editProfileBtn"><i class="fas fa-user-edit"></i> تعديل الملف</div><div class="sidebar-item" id="deleteAccountBtn"><i class="fas fa-trash-alt"></i> حذف الحساب</div><div class="sidebar-item owner-only" id="pendingUsersBtn" style="display:none;"><i class="fas fa-user-clock"></i> طلبات الانضمام <span class="sidebar-badge" id="pendingBadge" style="display:none;">0</span></div><div class="sidebar-item owner-only" id="sendNotifBtn" style="display:none;"><i class="fas fa-bullhorn"></i> إرسال إشعار</div><div class="sidebar-item owner-only" id="botControlBtn" style="display:none;"><i class="fas fa-robot"></i> التحكم بالبوت</div><div class="sidebar-item owner-only" id="userColorsBtn" style="display:none;"><i class="fas fa-palette"></i> 🎨 ألوان المستخدمين</div><div class="sidebar-item owner-only" id="cardColorsBtn" style="display:none;"><i class="fas fa-fill-drip"></i> 🃏 ألوان البطاقات</div><div class="sidebar-item owner-only" id="watchBotBtn" style="display:none;"><i class="fas fa-eye"></i> 🤖 بوت المراقبة</div><div class="sidebar-item owner-only" id="deleteChatBtn" style="display:none;"><i class="fas fa-trash-alt"></i> 🗑️ حذف الدردشة</div><div class="sidebar-item owner-only" id="aiSettingsBtn" style="display:none;"><i class="fas fa-microchip"></i> 🤖 إعدادات الذكاء</div><div class="sidebar-item owner-only" id="unmuteBtn" style="display:none;"><i class="fas fa-unlock-alt"></i> 🔓 فك الكتم</div><div class="online-count" id="onlineCount">🟢 متصل: ...</div></div>
+    <div class="send-notif-overlay" id="sendNotifOverlay"><div class="send-notif-card"><h3>👑 إرسال إشعار للأعضاء</h3><textarea id="notifText" placeholder="اكتب نص الإشعار هنا..."></textarea><button class="send-notif-btn" onclick="publishNotification()">📢 نشر الإشعار</button><button class="cancel-notif-btn" onclick="closeSendNotif()">إلغاء</button></div></div>
+    <div class="notification-overlay" id="notifOverlay"></div><div class="notification-card" id="notifCard"><div class="notif-icon">📢</div><div class="notif-title" id="notifTitle"></div><div class="notif-message" id="notifMessage"></div><div class="notif-sender" id="notifSender"></div><button class="notif-close-btn" onclick="closeNotification()">موافق <i class="fas fa-check"></i></button></div>
+    <div class="bot-control-overlay" id="botControlOverlay"><div class="bot-control-card"><h3>🤖 التحكم ببوت الشعر</h3><div class="bot-status"><span>حالة البوت:</span> <span class="bot-status-dot" id="botStatusDot"></span> <span id="botStatusText">متوقف</span></div><button class="toggle-btn toggle-enable" onclick="toggleBot(true)">تفعيل البوت</button><button class="toggle-btn toggle-disable" onclick="toggleBot(false)">تعطيل البوت</button><h4 style="color:white;margin-top:15px;">📝 قائمة الأشعار</h4><div class="bot-poem-list" id="botPoemList"></div><div class="bot-add-area"><input type="text" id="newPoemInput" placeholder="أضف شعر جديد..."><button onclick="addPoem()"><i class="fas fa-plus"></i></button></div><button class="btn-close-bot" onclick="closeBotControl()">إغلاق</button></div></div>
+    <div id="pendingModalOverlay" class="pending-modal-overlay"><div class="pending-modal"><h3>👑 طلبات الانضمام</h3><div id="pendingList"></div><div id="noPending" style="color:#aaa;padding:20px;display:none;">✅ لا توجد طلبات</div><button class="btn-close-pending" onclick="closePendingModal()">إغلاق</button></div></div>
+    <div id="profileModalOverlay" class="profile-modal-overlay"><div class="profile-modal-content" id="profileModalContent"><button class="close-profile-btn" onclick="closeProfileModalOverlay()"><i class="fas fa-times"></i></button><div class="profile-cover" id="profileCover"><div id="profileCoverPlaceholder" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"><i class="fas fa-image" style="color:rgba(255,255,255,0.3);font-size:2rem;"></i></div><img id="profileCoverImg" style="display:none;width:100%;height:100%;object-fit:cover;"></div><div class="profile-avatar-wrapper"><img id="profileAvatarImg" class="profile-avatar" src=""></div><div class="profile-info"><div class="profile-name" id="profileName"></div><div id="profileRankBadge" class="profile-rank-badge"></div><div class="profile-details" id="profileDetails"><div class="profile-detail-item"><div class="detail-icon" id="iconAge"><i class="fas fa-calendar-alt"></i></div><div class="detail-text"><span class="detail-label">العمر</span><span id="profileAge">—</span> سنة</div></div><div class="profile-detail-item"><div class="detail-icon" id="iconBio"><i class="fas fa-info-circle"></i></div><div class="detail-text"><span class="detail-label">نبذة</span><span id="profileBio">❤️ أعشق بغداد</span></div></div><div class="profile-detail-item"><div class="detail-icon" id="iconJoin"><i class="fas fa-calendar-plus"></i></div><div class="detail-text"><span class="detail-label">تاريخ الانضمام</span><span id="profileJoinDate">—</span></div></div></div><button id="profileContactBtn" class="profile-contact-btn" style="display:none;"><i class="fas fa-comments"></i> تواصل</button></div></div></div>
+    <div id="userColorsOverlay" class="user-colors-overlay"><div class="user-colors-card"><h3>🎨 تغيير ألوان أسماء المستخدمين</h3><div id="userColorsList"></div><div id="noUsersColors" style="color:#aaa;padding:20px;display:none;">لا يوجد مستخدمين</div><button class="btn-close-colors" onclick="closeUserColors()">إغلاق</button></div></div>
+    <div id="cardColorsOverlay" class="card-colors-overlay"><div class="card-colors-card"><h3>🎨 تغيير لون بطاقة المستخدم (14 لوناً)</h3><div id="cardColorsList"></div><div id="noCardColors" style="color:#aaa;padding:20px;display:none;">لا يوجد مستخدمين</div><button class="btn-close-card-colors" onclick="closeCardColors()">إغلاق</button></div></div>
+    <div id="unmuteOverlay" class="unmute-overlay"><div class="unmute-card"><h3><i class="fas fa-unlock-alt"></i> فك الكتم عن المستخدمين</h3><div id="unmuteList" class="unmute-list"></div><button class="btn-close-unmute" onclick="closeUnmuteOverlay()">إغلاق</button></div></div>
+    <div id="watchBotOverlay" class="watch-bot-overlay"><div class="watch-bot-card"><h3><i class="fas fa-eye"></i> بوت المراقبة</h3><div class="watch-bot-status"><span>حالة البوت:</span><span class="watch-bot-status-dot" id="watchBotStatusDot"></span><span id="watchBotStatusText">متوقف</span><button class="toggle-btn toggle-enable" onclick="toggleWatchBot(true)" style="padding:5px 15px;">تفعيل</button><button class="toggle-btn toggle-disable" onclick="toggleWatchBot(false)" style="padding:5px 15px;">تعطيل</button></div><div style="text-align:right;"><label style="color:#ccc; font-size:0.8rem;">🚫 الكلمات المحظورة:</label><div id="watchBotBannedWordsList" class="watch-bot-banned-words"></div><div class="watch-bot-add-word"><input type="text" id="newBannedWord" placeholder="كلمة جديدة..."><button onclick="addBannedWord()"><i class="fas fa-plus"></i> إضافة</button></div></div><div style="text-align:right; margin-top:15px;"><label style="color:#ccc; font-size:0.8rem;">🔇 المكتمون حالياً:</label><div id="watchBotMutedList" class="watch-bot-muted-list"></div></div><button class="btn-close-watch-bot" onclick="closeWatchBot()">إغلاق</button></div></div>
+    <div id="aiSettingsOverlay" class="ai-settings-overlay"><div class="ai-settings-card"><h3><i class="fas fa-microchip"></i> إعدادات الذكاء الاصطناعي</h3><div class="ai-setting-item"><div class="ai-setting-label">🔄 منع التكرار المزعج</div><div class="ai-setting-control"><div class="toggle-switch" id="antiSpamToggle" onclick="toggleAntiSpam()"><span></span></div></div></div><div class="ai-setting-item"><div class="ai-setting-label">📊 عدد التكرارات المسموحة</div><div class="ai-setting-control"><input type="number" id="maxRepeatCount" min="2" max="10" value="3" style="width:80px;"><button onclick="updateAntiSpamSettings()">حفظ</button></div></div><div class="ai-setting-item"><div class="ai-setting-label">⏱️ الفاصل الزمني (ثواني)</div><div class="ai-setting-control"><input type="number" id="repeatTimeWindow" min="10" max="120" value="30" style="width:80px;"><button onclick="updateAntiSpamSettings()">حفظ</button></div></div><div class="ai-setting-item"><div class="ai-setting-label">🔇 مدة الكتم (دقائق)</div><div class="ai-setting-control"><input type="number" id="muteDuration" min="1" max="30" value="5" style="width:80px;"><button onclick="updateAntiSpamSettings()">حفظ</button></div></div><div style="text-align:right; margin-top:10px;"><label style="color:#ccc; font-size:0.8rem;">⚠️ المخالفون بسبب التكرار:</label><div id="antiSpamViolatorsList" class="ai-violators-list"></div></div><button class="btn-close-ai-settings" onclick="closeAISettings()">إغلاق</button></div></div>
+    <div id="confirmDeleteOverlay" class="confirm-delete-overlay"><div class="confirm-delete-card"><h3><i class="fas fa-exclamation-triangle"></i> تأكيد الحذف</h3><p>هل أنت متأكد من حذف جميع رسائل الدردشة؟</p><p style="font-size:12px;color:#ff8888;">⚠️ لا يمكن التراجع عن هذا الإجراء</p><div class="confirm-delete-buttons"><button class="confirm-delete-yes" onclick="confirmDeleteChat()">نعم، احذف</button><button class="confirm-delete-no" onclick="closeConfirmDelete()">إلغاء</button></div></div></div>
+    <div class="scrabble-game-overlay" id="scrabbleGameOverlay"><div class="scrabble-game-container"><h3><i class="fas fa-heart"></i> فك الحروف <i class="fas fa-moon"></i></h3><div style="font-size:12px;color:#d799ff;">رتب الكلمات المبعثرة</div><div class="scrambled-word" id="scrambledWordScrabble">----</div><div class="scrabble-answer-area"><input type="text" id="scrabbleUserAnswer" placeholder="أدخل الكلمة الصحيحة..." autocomplete="off"></div><div class="scrabble-buttons"><button id="scrabbleCheckBtn"><i class="fas fa-check-double"></i> تأكد</button><button id="scrabbleNextBtn"><i class="fas fa-forward-step"></i> كلمة جديدة</button></div><div class="scrabble-hints-area"><button class="scrabble-hint-btn" id="scrabbleHint1Btn"><i class="fas fa-lightbulb"></i> تلميح 1</button><button class="scrabble-hint-btn" id="scrabbleHint2Btn"><i class="fas fa-lightbulb"></i> تلميح 2</button><button class="scrabble-hint-btn" id="scrabbleHint3Btn"><i class="fas fa-lightbulb"></i> تلميح 3</button></div><div class="scrabble-feedback" id="scrabbleFeedbackMsg"><i class="fas fa-brain"></i> تحدّى نفسك.. رتب الكلمات</div><div class="scrabble-score-box"><div class="scrabble-score" id="scrabbleScoreDisplay"><i class="fas fa-gem"></i> النقاط: 0</div><div class="scrabble-remaining-hints" id="scrabbleRemainingHintsDisplay"><i class="fas fa-brain"></i> التلميحات: 3</div></div><button class="scrabble-close-btn" onclick="closeScrabbleGame()">خروج 🚪</button></div></div>
+    <div id="gameOverlay" class="game-overlay"><div class="game-container-inner"><div style="font-size:1.3rem;font-weight:900;background:linear-gradient(90deg,#f0d060,#fff,#f0d060);background-clip:text;-webkit-background-clip:text;color:transparent;">🎮 X-O</div><div style="color:#888;font-size:0.7rem;margin-bottom:10px;">عشق بغداد</div><div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;"><span style="color:white;font-weight:700;" id="gamePlayerX">أنت ❌</span><span style="color:#ef4444;font-weight:900;">⚔️</span><span style="color:white;font-weight:700;" id="gamePlayerO">في الانتظار ⭕</span></div><div style="color:white;font-weight:700;margin-bottom:5px;" id="gameStatus">🔒 اللعبة مقفلة - ابحث عن خصم</div><div class="game-board" id="gameBoard"></div><div id="gameSearchArea"><button class="game-search-btn" onclick="searchForOpponent()">🔍 البحث عن خصم</button><div id="gameWaitingText" class="game-waiting-text" style="display:none;">⏳ جاري البحث عن خصم...</div><button class="game-cancel-search-btn" id="gameCancelSearchBtn" style="display:none;" onclick="cancelSearch()">إلغاء البحث</button></div><button class="game-close-btn" onclick="closeGame()">خروج 🚪</button></div></div>
+</div>
+<div id="privateChatOverlay" class="private-chat-overlay"><div class="private-chat-card"><div class="private-chat-header"><button class="back-to-public-btn" onclick="closePrivateChat()"><i class="fas fa-arrow-right"></i> العامة</button><div class="private-chat-user-info"><img id="privateChatAvatar" class="private-chat-avatar" src=""><span id="privateChatName"></span></div></div><div id="privateMessagesContainer" class="private-messages-container"></div><div class="private-input-area"><input type="text" id="privateMessageInput" class="private-message-input" placeholder="اكتب رسالة خاصة..."><button id="privateSendBtn" class="private-send-btn"><i class="fas fa-paper-plane"></i></button></div></div></div>
+<div id="privateChatsOverlay" class="private-chats-overlay"><div class="private-chats-modal"><h3>💬 المحادثات الخاصة</h3><div id="privateChatsList"></div><div id="noPrivateChats" style="color:#aaa;padding:20px;display:none;">لا توجد محادثات</div><button class="btn-close-pending" onclick="closePrivateChatsList()">إغلاق</button></div></div>
+<div id="offlineBanner" class="offline-banner"><i class="fas fa-wifi"></i> اتصال ضعيف - جاري المحاولة</div>
+
+<!-- نافذة بحث يوتيوب الجديدة -->
+<div id="youtubeSearchOverlay" class="youtube-search-overlay">
+    <div class="youtube-search-card">
+        <div class="youtube-search-header">
+            <h3><i class="fab fa-youtube"></i> بحث يوتيوب</h3>
+        </div>
+        <div class="youtube-search-box">
+            <input type="text" id="youtubeSearchQuery" placeholder="ابحث عن أغنية، فيديو، مقطع..." autocomplete="off">
+            <button id="youtubeSearchButton"><i class="fas fa-search"></i> بحث</button>
+        </div>
+        <div id="youtubeResultsList" class="youtube-results-list">
+            <div style="text-align:center; color:#888; padding:20px;">🔍 ابحث عن أي فيديو يوتيوب</div>
+        </div>
+        <button class="youtube-close-btn" onclick="closeYouTubeSearchModal()"><i class="fas fa-times"></i> إغلاق</button>
+    </div>
+</div>
+
+<script>
+setTimeout(function(){var s=document.getElementById('splashScreen');s.style.transition='opacity 0.8s ease, transform 0.8s ease';s.style.opacity='0';s.style.transform='scale(1.1)';setTimeout(function(){s.style.display='none';},800);},4000);
+const firebaseConfig={apiKey:"AIzaSyBhYMsbvj6Eur9tLkD4Dog3kPv99w_tfSU",authDomain:"project-707768953287663422.firebaseapp.com",databaseURL:"https://project-707768953287663422-default-rtdb.firebaseio.com"};
+firebase.initializeApp(firebaseConfig);const db=firebase.database(),auth=firebase.auth();
+let currentUser=null,messagesListener=null,messageCache=[],bannedUsers={},userRanks={},replyTo=null,touchStartX=0,touchStartY=0,botEnabled=true,poems=[],privateChatPeerId=null,privateMessagesListener=null,privateChatsUnreadCount=0,themeSettings={bgColor:'#0d0d1a',bgImage:null},bannedCheckInterval=null;
+let userColorsSettings={};
+let userCardColors = {};
+
+let watchBotEnabled = true;
+let watchBotMessage = "👁️ أنا اراقبكم تره";
+let watchBotInterval = null;
+let bannedWords = [];
+const WATCH_BOT_ID = "watch_bot";
+const WATCH_BOT_NAME = "🤖 بوت المراقبة";
+const WATCH_BOT_AVATAR = "https://i.ibb.co/hTy8zd2/e92e7eae979d3356975a38c03c05f453.jpg";
+
+let mutedUsers = {};
+let mutedReason = {};
+let mutedUntil = {};
+let muteTimerInterval = null;
+
+let antiSpamEnabled = true;
+let maxRepeatCount = 3;
+let repeatTimeWindow = 30000;
+let userMessageHistory = {};
+
+const cardColorList = [
+    { id: 'user-card-red-dark', name: 'أحمر داكن', bgGradient: 'linear-gradient(135deg, #1a0a0a, #2a0a0a)', border: '#ff4444' },
+    { id: 'user-card-green-emerald', name: 'أخضر زمردي', bgGradient: 'linear-gradient(135deg, #0a1a0a, #0a2a0a)', border: '#44ff44' },
+    { id: 'user-card-blue-royal', name: 'أزرق ملكي', bgGradient: 'linear-gradient(135deg, #0a0a1a, #0a0a2a)', border: '#4444ff' },
+    { id: 'user-card-pink-fuchsia', name: 'وردي فوشيا', bgGradient: 'linear-gradient(135deg, #1a0a1a, #2a0a2a)', border: '#ff44ff' },
+    { id: 'user-card-gold', name: 'ذهبي', bgGradient: 'linear-gradient(135deg, #1a1a0a, #2a2a0a)', border: '#f0d060' },
+    { id: 'user-card-silver', name: 'فضي', bgGradient: 'linear-gradient(135deg, #1a1a1a, #2a2a2a)', border: '#c0c0c0' },
+    { id: 'user-card-orange-fire', name: 'برتقالي ناري', bgGradient: 'linear-gradient(135deg, #1a0a00, #2a1500)', border: '#ff6600' },
+    { id: 'user-card-neon-blue', name: 'نيون أزرق', bgGradient: 'linear-gradient(135deg, #0a1a1a, #0a2a2a)', border: '#00ccff' },
+    { id: 'user-card-purple-dark', name: 'أرجواني', bgGradient: 'linear-gradient(135deg, #1a0a2a, #2a0a3a)', border: '#9b30ff' },
+    { id: 'user-card-neon-pink', name: 'وردي نيون', bgGradient: 'linear-gradient(135deg, #1a0a15, #2a0a20)', border: '#ff1493' },
+    { id: 'user-card-green-bright', name: 'أخضر زاهي', bgGradient: 'linear-gradient(135deg, #0a1a10, #0a2a18)', border: '#00ff88' },
+    { id: 'user-card-yellow-amber', name: 'أصفر كهرماني', bgGradient: 'linear-gradient(135deg, #1a1500, #2a2000)', border: '#ffcc00' },
+    { id: 'user-card-violet-dark', name: 'بنفسجي', bgGradient: 'linear-gradient(135deg, #150a15, #201020)', border: '#800080' },
+    { id: 'user-card-navy', name: 'كحلي', bgGradient: 'linear-gradient(135deg, #0a1020, #0a1530)', border: '#1e3a8a' }
+];
+
+const BOT_ID="poetry_bot",BOT_NAME="🤖 بوت الشعر",BOT_AVATAR="https://i.ibb.co/N6W65tG1/file-0000000030f07243bcfc5e5fae06c9eb.png",SYSTEM_BOT_ID="system_bot",SYSTEM_BOT_NAME="🔄 النظام",SYSTEM_BOT_AVATAR="https://i.ibb.co/CKN3501r/6.png",MAX_MESSAGES=30;
+let deleteTimeout=null;
+const stickers=["https://i.ibb.co/JRfCkp6X/c0f25aedcbd404f8f41f04874c451e7d.jpg","https://i.ibb.co/ymjV5MBm/24ee33c110ae1a36548b95e804e2b748.jpg","https://i.ibb.co/k2PmW50g/b8eacc6c797b6c72643c5895d27af57c.jpg","https://i.ibb.co/XkDdCXwy/fc2ff8c729d74754f62ab77c45a17ce1.jpg","https://i.ibb.co/W4J4WHXV/e4c269dac0124f396e6897e61e8e9b82.jpg","https://i.ibb.co/TDvBQpkQ/a676ce813cdc1be56f3497c090937d3d.jpg","https://i.ibb.co/60Kcx3kS/7d3ff3cdfc05cfd8d1c90cc0ae3b8b56.jpg","https://i.ibb.co/HLNCX74n/039967bc6477ded0fb557c4234af3223.jpg","https://i.ibb.co/sdDwv6Qq/ce95b587b1692636d1181b5455aade1a.jpg","https://i.ibb.co/YF6JrGVm/263ab4285ca08dfd77cae53302f38ec1.jpg","https://i.ibb.co/231ykFS9/825084bc2ea860c870bb76d92297662d.jpg","https://i.ibb.co/Cshm3pRd/0e247ce11a58ed759a21bc7f6c0e718e.jpg","https://i.ibb.co/Q3XPPZcx/0ffec37c1c4db55819ca83a382cee340.jpg","https://i.ibb.co/0VFCn42Q/f9ac2c46b6d79fed37a11a3fc71cd619.jpg","https://i.ibb.co/5gZ6kCrV/32e0c8b78849c5c1e2674a52a44264bf.jpg","https://i.ibb.co/CpL0Gj2v/864400-dancinghorsegroovy.gif","https://i.ibb.co/N698dkf2/194478-bamkek.gif","https://i.ibb.co/PshpVb28/167076-thisisfine.gif","https://i.ibb.co/8nrNjBHK/610683-bitcash.gif","https://i.ibb.co/qqVh2yV/391324-smh.gif","https://i.ibb.co/n8jKKmfV/622309-charmykitty.gif","https://i.ibb.co/21FmtDNX/498578-exercise.gif","https://i.ibb.co/NdSx1FLB/522941-gomaangry.gif","https://i.ibb.co/DDjgjr4s/64eb06c1afc9baa55a85f059b2564f00.gif","https://i.ibb.co/G40BP7nd/46d89ac282b88d1f7363dac1d9e67d45.gif","https://i.ibb.co/MkJ4HZFb/027bcfd62c056d465c6c9a270305ec18.gif","https://i.ibb.co/jZ3vyfLs/11f1eaa20db67b0b231171493dfa33fe.gif","https://i.ibb.co/zWFQ4dzy/c03003776e9cb3e20ba7bd3171700507.gif","https://i.ibb.co/8DC9FHVT/a88ad6f414224b137663434de44fc7d5.gif","https://i.ibb.co/nsfrhNzZ/2e829baa8667b73c2089a4e8618b4025.gif","https://i.ibb.co/23JyBgNh/IMG-20260525-225059-066.png","https://i.ibb.co/HpG2W1HW/IMG-20260525-225213-126.png","https://i.ibb.co/Xf0VvXnc/IMG-20260525-225221-665.png","https://i.ibb.co/6cyHpzDc/IMG-20260525-225228-237.png","https://i.ibb.co/fGM3z3Nw/IMG-20260525-225243-586.png","https://i.ibb.co/5gRmN1Qj/05-12-2020-02-30-23-abc0.webp","https://i.ibb.co/qLGqZ6fG/05-12-2020-02-30-24-abc7.webp","https://i.ibb.co/Kz9PrQh9/05-12-2020-02-30-24-abc5.webp","https://i.ibb.co/vvkfkdr9/05-12-2020-02-30-24-abc4.webp","https://i.ibb.co/FbJgKzKD/05-12-2020-02-30-24-abc3.webp"];
+const userColorsList=['color-red','color-blue','color-green','color-purple','color-pink'];
+const glowColors={'name-glow-gold':'ذهبي','name-glow-cyan':'سماوي','name-glow-pink':'وردي','name-glow-green':'أخضر','name-glow-purple':'بنفسجي','name-glow-rainbow':'قوس قزح','name-glow-neon-white':'أبيض نيون','name-glow-neon-orange':'برتقالي نيون','name-glow-neon-red':'أحمر نيون','name-glow-neon-blue':'أزرق نيون','name-glow-fire':'ناري','name-glow-ice':'جليدي','name-glow-galaxy':'مجرة'};
+const winningCombos=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+let gameBoard=['','','','','','','','',''];
+let gameCurrentPlayer='X';
+let gameActive=false;
+let gameOpponentId=null;
+let gameChallengeId=null;
+let gameListener=null;
+let isSearching=false;
+let isChallenger=false;
+
+let scrabbleWordsDB = [
+    { correct: "زنوبيا", hints: ["ملكة تدمرية هزمت الرومان", "أسيرة عند أوريليان", "امرأة حكمت الصحراء"] },
+    { correct: "المعتصم", hints: ["خليفة عباسي بنى سامراء", "صاحب الأتراك", "قال: لا سيف إلا ذو الفقار"] },
+    { correct: "سقراط", hints: ["فيلسوف يوناني مات مسموماً", "أستاذ أفلاطون", "الحوار سيد المعرفة"] },
+    { correct: "الحلاج", hints: ["صوفي أعدم في بغداد", "قال: أنا الحق", "عاش في القرن الثالث"] },
+    { correct: "الربيع", hints: ["فصل تتفتح فيه الأزهار", "يأتي بعد الشتاء", "اعتدال الجو"] },
+    { correct: "فلك", hints: ["يدرس النجوم والكواكب", "علم الأجرام السماوية", "التنجيم القديم"] },
+    { correct: "قوس", hints: ["سلاح قديم يستخدم السهام", "قزح يتوسط السماء", "شكل هندسي منحني"] },
+    { correct: "حمام", hints: ["طائر السلام", "يستخدم للزينة أو السباحة", "يوجد في الحدائق"] },
+    { correct: "صقر", hints: ["طائر جارح سريع", "رمز القوة عند العرب", "يستخدم للصيد"] },
+    { correct: "عقرب", hints: ["برج سمي بحشرة سامة", "لدغة مؤلمة", "له ذيل مليء بالسم"] },
+    { correct: "غزال", hints: ["حيوان رشيق رمز الجمال", "له عيون واسعة", "يعيش في البراري"] },
+    { correct: "باب", hints: ["مدخل للمكان", "يفتح ويغلق", "يصنع من الخشب أو الحديد"] }
+];
+let scrabbleCurrentWordIndex = 0;
+let scrabbleCurrentScrambled = "";
+let scrabbleScore = 0;
+let scrabbleGameLocked = false;
+let scrabbleHintsUsed = [false, false, false];
+let scrabbleHintsGiven = 0;
+
+async function muteUser(userId, userName, reason){
+    const muteUntilTime = Date.now() + (60 * 60 * 1000);
+    await db.ref('muted_users_new/' + userId).set({
+        userName: userName,
+        reason: reason,
+        muteUntil: muteUntilTime
+    });
+    if(currentUser && currentUser.id === userId){
+        showMutedScreen(userName, reason, muteUntilTime);
+        document.getElementById('chatApp').style.display = 'none';
+        document.getElementById('privateChatOverlay').style.display = 'none';
+    }
+    await db.ref('messages').push({
+        userId: SYSTEM_BOT_ID,
+        userName: SYSTEM_BOT_NAME,
+        userAvatar: SYSTEM_BOT_AVATAR,
+        text: encodeText(`🔇 تم كتم ${userName} بسبب: "${reason}" لمدة ساعة كاملة`),
+        timestamp: Date.now(),
+        isSystem: true
+    });
+    renderUnmuteList();
+}
+
+function showMutedScreen(userName, reason, muteUntilTime){
+    const screen = document.getElementById('mutedScreen');
+    document.getElementById('mutedReason').innerText = `السبب: ${reason}`;
+    screen.style.display = 'flex';
+    startMuteTimer(muteUntilTime);
+}
+
+function startMuteTimer(muteUntilTime){
+    if(muteTimerInterval) clearInterval(muteTimerInterval);
+    muteTimerInterval = setInterval(() => {
+        const now = Date.now();
+        const remaining = muteUntilTime - now;
+        if(remaining <= 0){
+            clearInterval(muteTimerInterval);
+            document.getElementById('mutedScreen').style.display = 'none';
+            document.getElementById('chatApp').style.display = 'block';
+            if(currentUser){
+                db.ref('muted_users_new/' + currentUser.id).remove();
+            }
+            mutedUsers[currentUser.id] = false;
+        } else {
+            const minutes = Math.floor(remaining / 60000);
+            const seconds = Math.floor((remaining % 60000) / 1000);
+            document.getElementById('mutedTimer').innerText = `${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+        }
+    }, 1000);
+}
+
+async function checkUserMutedStatus(){
+    if(!currentUser) return;
+    const snap = await db.ref('muted_users_new/' + currentUser.id).once('value');
+    const muteData = snap.val();
+    if(muteData && muteData.muteUntil > Date.now()){
+        showMutedScreen(currentUser.name, muteData.reason, muteData.muteUntil);
+        document.getElementById('chatApp').style.display = 'none';
+        document.getElementById('privateChatOverlay').style.display = 'none';
+        mutedUsers[currentUser.id] = true;
+    } else if(muteData && muteData.muteUntil <= Date.now()){
+        await db.ref('muted_users_new/' + currentUser.id).remove();
+        document.getElementById('mutedScreen').style.display = 'none';
+        document.getElementById('chatApp').style.display = 'block';
+        mutedUsers[currentUser.id] = false;
+    }
+}
+
+async function unmuteUserByOwner(userId){
+    await db.ref('muted_users_new/' + userId).remove();
+    if(currentUser && currentUser.id === userId){
+        document.getElementById('mutedScreen').style.display = 'none';
+        document.getElementById('chatApp').style.display = 'block';
+        mutedUsers[currentUser.id] = false;
+        if(muteTimerInterval) clearInterval(muteTimerInterval);
+    }
+    await db.ref('messages').push({
+        userId: SYSTEM_BOT_ID,
+        userName: SYSTEM_BOT_NAME,
+        userAvatar: SYSTEM_BOT_AVATAR,
+        text: encodeText(`✅ تم فك الكتم عن المستخدم بواسطة المالك 👑`),
+        timestamp: Date.now(),
+        isSystem: true
+    });
+    renderUnmuteList();
+}
+
+function openUnmuteOverlay(){
+    document.getElementById('sidebar').classList.remove('open');
+    renderUnmuteList();
+    document.getElementById('unmuteOverlay').style.display = 'flex';
+}
+
+function closeUnmuteOverlay(){
+    document.getElementById('unmuteOverlay').style.display = 'none';
+}
+
+async function renderUnmuteList(){
+    const container = document.getElementById('unmuteList');
+    if(!container) return;
+    const snap = await db.ref('muted_users_new').once('value');
+    const mutes = snap.val() || {};
+    const now = Date.now();
+    let hasActive = false;
+    let html = '';
+    for(let uid in mutes){
+        const mute = mutes[uid];
+        if(mute.muteUntil > now){
+            hasActive = true;
+            const remaining = Math.ceil((mute.muteUntil - now) / 60000);
+            html += `
+                <div class="unmute-item">
+                    <span>🔇 ${mute.userName || uid} (متبقي ${remaining} دقيقة) - سبب: ${mute.reason || 'مخالفة'}</span>
+                    <button onclick="unmuteUserByOwner('${uid}')"><i class="fas fa-unlock-alt"></i></button>
+                </div>
+            `;
+        } else {
+            await db.ref('muted_users_new/' + uid).remove();
+        }
+    }
+    if(!hasActive){
+        container.innerHTML = '<div class="no-muted-users">✅ لا يوجد مكتمون حالياً</div>';
+    } else {
+        container.innerHTML = html;
+    }
+}
+
+function startMutedUsersWatcher(){
+    setInterval(async () => {
+        if(currentUser){
+            await checkUserMutedStatus();
+        }
+        const snap = await db.ref('muted_users_new').once('value');
+        const mutes = snap.val() || {};
+        const now = Date.now();
+        for(let uid in mutes){
+            if(mutes[uid].muteUntil <= now){
+                await db.ref('muted_users_new/' + uid).remove();
+            }
+        }
+        if(document.getElementById('unmuteOverlay').style.display === 'flex'){
+            renderUnmuteList();
+        }
+    }, 5000);
+}
+
+async function loadAntiSpamSettings(){
+    const snap = await db.ref('antiSpamSettings').once('value');
+    const settings = snap.val() || {};
+    antiSpamEnabled = settings.enabled !== false;
+    maxRepeatCount = settings.maxRepeatCount || 3;
+    repeatTimeWindow = (settings.repeatTimeWindow || 30) * 1000;
+    updateAntiSpamUI();
+}
+
+function updateAntiSpamUI(){
+    const toggle = document.getElementById('antiSpamToggle');
+    if(toggle){
+        if(antiSpamEnabled){
+            toggle.classList.add('active');
+        } else {
+            toggle.classList.remove('active');
+        }
+    }
+    const maxCountInput = document.getElementById('maxRepeatCount');
+    if(maxCountInput) maxCountInput.value = maxRepeatCount;
+    const timeWindowInput = document.getElementById('repeatTimeWindow');
+    if(timeWindowInput) timeWindowInput.value = repeatTimeWindow / 1000;
+}
+
+async function toggleAntiSpam(){
+    antiSpamEnabled = !antiSpamEnabled;
+    await db.ref('antiSpamSettings/enabled').set(antiSpamEnabled);
+    updateAntiSpamUI();
+}
+
+async function updateAntiSpamSettings(){
+    const newMaxCount = parseInt(document.getElementById('maxRepeatCount').value);
+    const newTimeWindow = parseInt(document.getElementById('repeatTimeWindow').value) * 1000;
+    if(newMaxCount >= 2 && newMaxCount <= 10) maxRepeatCount = newMaxCount;
+    if(newTimeWindow >= 10000 && newTimeWindow <= 120000) repeatTimeWindow = newTimeWindow;
+    await db.ref('antiSpamSettings').set({
+        enabled: antiSpamEnabled,
+        maxRepeatCount: maxRepeatCount,
+        repeatTimeWindow: repeatTimeWindow / 1000
+    });
+    updateAntiSpamUI();
+    alert('✅ تم حفظ إعدادات منع التكرار');
+}
+
+async function checkForSpam(userId, userName, messageText){
+    if(!antiSpamEnabled) return false;
+    const now = Date.now();
+    if(!userMessageHistory[userId]){
+        userMessageHistory[userId] = [];
+    }
+    userMessageHistory[userId] = userMessageHistory[userId].filter(t => now - t < repeatTimeWindow);
+    userMessageHistory[userId].push(now);
+    if(userMessageHistory[userId].length >= maxRepeatCount){
+        await muteUser(userId, userName, "تكرار الرسائل المزعج");
+        userMessageHistory[userId] = [];
+        return true;
+    }
+    return false;
+}
+
+async function renderAntiSpamViolators(){
+    const container = document.getElementById('antiSpamViolatorsList');
+    if(!container) return;
+    container.innerHTML = '<div style="color:#888;padding:10px;">الميزة قيد التطوير</div>';
+}
+
+function startAntiSpamWatcher(){
+    setInterval(async () => {
+        const snap = await db.ref('antiSpamMutes').once('value');
+        const mutes = snap.val() || {};
+        const now = Date.now();
+        for(let uid in mutes){
+            if(mutes[uid].muteUntil <= now){
+                await db.ref('antiSpamMutes/' + uid).remove();
+            }
+        }
+    }, 30000);
+}
+
+function openAISettings(){
+    document.getElementById('sidebar').classList.remove('open');
+    updateAntiSpamUI();
+    renderAntiSpamViolators();
+    document.getElementById('aiSettingsOverlay').style.display = 'flex';
+}
+
+function closeAISettings(){
+    document.getElementById('aiSettingsOverlay').style.display = 'none';
+}
+
+async function loadWatchBotSettings(){
+    const snap = await db.ref('watchBotSettings').once('value');
+    const settings = snap.val() || {};
+    watchBotEnabled = settings.enabled !== false;
+    bannedWords = settings.bannedWords || ["شتيم", "سب", "قلة أدب", "بذيء"];
+    updateWatchBotUI();
+}
+
+function updateWatchBotUI(){
+    const dot = document.getElementById('watchBotStatusDot');
+    const txt = document.getElementById('watchBotStatusText');
+    if(watchBotEnabled){
+        dot.className = 'watch-bot-status-dot active';
+        txt.innerText = 'مفعل';
+    } else {
+        dot.className = 'watch-bot-status-dot';
+        txt.innerText = 'متوقف';
+    }
+    renderBannedWordsList();
+    renderMutedUsersList();
+}
+
+async function toggleWatchBot(enable){
+    watchBotEnabled = enable;
+    await db.ref('watchBotSettings/enabled').set(enable);
+    updateWatchBotUI();
+}
+
+async function checkForBadWords(userId, userName, messageText){
+    if(!watchBotEnabled) return false;
+    const decodedText = decodeText(messageText).toLowerCase();
+    for(let word of bannedWords){
+        if(decodedText.includes(word.toLowerCase())){
+            await muteUser(userId, userName, word);
+            return true;
+        }
+    }
+    return false;
+}
+
+async function addBannedWord(){
+    const input = document.getElementById('newBannedWord');
+    const word = input.value.trim();
+    if(!word) return;
+    if(!bannedWords.includes(word)){
+        bannedWords.push(word);
+        await db.ref('watchBotSettings/bannedWords').set(bannedWords);
+        input.value = '';
+        renderBannedWordsList();
+    }
+}
+
+async function removeBannedWord(index){
+    bannedWords.splice(index, 1);
+    await db.ref('watchBotSettings/bannedWords').set(bannedWords);
+    renderBannedWordsList();
+}
+
+function renderBannedWordsList(){
+    const container = document.getElementById('watchBotBannedWordsList');
+    if(!container) return;
+    if(bannedWords.length === 0){
+        container.innerHTML = '<div style="color:#888;padding:10px;">لا توجد كلمات محظورة</div>';
+        return;
+    }
+    container.innerHTML = bannedWords.map((word, i) => `
+        <div class="banned-word-item">
+            <span>🚫 ${word}</span>
+            <button onclick="removeBannedWord(${i})"><i class="fas fa-trash"></i></button>
+        </div>
+    `).join('');
+}
+
+async function renderMutedUsersList(){
+    const container = document.getElementById('watchBotMutedList');
+    if(!container) return;
+    const snap = await db.ref('muted_users_new').once('value');
+    const mutes = snap.val() || {};
+    const now = Date.now();
+    let hasActive = false;
+    let html = '';
+    for(let uid in mutes){
+        const mute = mutes[uid];
+        if(mute.muteUntil > now){
+            hasActive = true;
+            const remaining = Math.ceil((mute.muteUntil - now) / 60000);
+            html += `
+                <div class="muted-user-item">
+                    <span>🔇 ${mute.userName || uid} (${remaining} دقيقة متبقية) - سبب: ${mute.reason || 'كلمة محظورة'}</span>
+                    <button onclick="unmuteUserByOwner('${uid}')"><i class="fas fa-unlock-alt"></i></button>
+                </div>
+            `;
+        } else {
+            await db.ref('muted_users_new/' + uid).remove();
+        }
+    }
+    if(!hasActive){
+        container.innerHTML = '<div style="color:#888;padding:10px;">لا يوجد مكتمون حالياً</div>';
+    } else {
+        container.innerHTML = html;
+    }
+}
+
+function openWatchBot(){
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('watchBotOverlay').style.display = 'flex';
+    renderBannedWordsList();
+    renderMutedUsersList();
+}
+
+function closeWatchBot(){
+    document.getElementById('watchBotOverlay').style.display = 'none';
+}
+
+function openConfirmDelete(){
+    document.getElementById('confirmDeleteOverlay').style.display = 'flex';
+}
+
+function closeConfirmDelete(){
+    document.getElementById('confirmDeleteOverlay').style.display = 'none';
+}
+
+async function confirmDeleteChat(){
+    closeConfirmDelete();
+    const messagesSnap = await db.ref('messages').once('value');
+    const messages = messagesSnap.val();
+    if(messages){
+        for(let key in messages){
+            await db.ref('messages/' + key).remove();
+        }
+    }
+    await db.ref('messages').push({
+        userId: SYSTEM_BOT_ID,
+        userName: SYSTEM_BOT_NAME,
+        userAvatar: SYSTEM_BOT_AVATAR,
+        text: encodeText('🗑️ تم حذف الدردشة بالكامل بواسطة المالك 👑'),
+        timestamp: Date.now(),
+        isSystem: true
+    });
+    scrollToBottom();
+}
+
+function encodeText(text){try{return btoa(unescape(encodeURIComponent(text)));}catch(e){return text;}}
+function decodeText(encoded){try{return decodeURIComponent(escape(atob(encoded)));}catch(e){return encoded;}}
+function setReplyTo(msg){replyTo=msg;document.getElementById('replyBarName').innerText=msg.userName||'مستخدم';document.getElementById('replyBarText').innerText=decodeText(msg.text||'').substring(0,50);document.getElementById('replyBar').classList.add('show');document.getElementById('messageInput').focus();}
+function cancelReply(){replyTo=null;document.getElementById('replyBar').classList.remove('show');}
+function getUserNameColorClass(uid){if(userColorsSettings[uid]){return userColorsSettings[uid];}return '';}
+function getUserCardColor(uid){if(userCardColors[uid]){return userCardColors[uid];}return '';}
+function getUserColor(uid){
+    const rank=userRanks[uid];
+    if(rank){if(rank.type==='owner')return'rank-owner';if(rank.type==='coowner')return'rank-coowner';if(rank.type==='super')return'rank-super';if(rank.type==='admin')return'rank-admin';}
+    const sum=uid.split('').reduce((a,c)=>a+c.charCodeAt(0),0);
+    return userColorsList[sum%userColorsList.length];
+}
+function applyTheme(){const card=document.querySelector('.chat-card');if(!card)return;card.style.background=themeSettings.bgColor;if(themeSettings.bgImage){if(['grad1','grad2','grad3','grad4','grad5','grad6'].includes(themeSettings.bgImage)){const grads={grad1:'linear-gradient(135deg,#1a0020,#300030)',grad2:'linear-gradient(135deg,#002020,#003030)',grad3:'linear-gradient(135deg,#200000,#300010)',grad4:'linear-gradient(135deg,#002000,#103000)',grad5:'linear-gradient(135deg,#000020,#001030)',grad6:'linear-gradient(135deg,#0a0a0a,#1a1a1a)'};card.style.background=grads[themeSettings.bgImage];}else{card.style.background=`url(${themeSettings.bgImage}) center/cover`;}}}
+async function loadTheme(){try{const snap=await db.ref('themeSettings').once('value');const s=snap.val()||{};themeSettings={bgColor:s.bgColor||'#0d0d1a',bgImage:s.bgImage||null};applyTheme();}catch(e){}}
+async function loadUserColorsSettings(){const snap=await db.ref('user_name_colors').once('value');userColorsSettings=snap.val()||{};}
+async function loadUserCardColors(){const snap=await db.ref('user_card_colors').once('value');userCardColors=snap.val()||{};renderMessages();}
+function watchUserCardColors(){db.ref('user_card_colors').on('value',(snap)=>{userCardColors=snap.val()||{};renderMessages();});}
+async function setUserCardColor(uid, colorId){if(!currentUser)return;const rank=userRanks[currentUser.id];if(!rank||rank.type!=='owner'){alert('❌ فقط صاحب التطبيق يمكنه تغيير ألوان البطاقات');return;}if(colorId){await db.ref('user_card_colors/'+uid).set(colorId);}else{await db.ref('user_card_colors/'+uid).remove();}renderMessages();}
+function openCardColors(){document.getElementById('sidebar').classList.remove('open');renderCardColorsList();document.getElementById('cardColorsOverlay').style.display='flex';}
+function closeCardColors(){document.getElementById('cardColorsOverlay').style.display='none';}
+async function renderCardColorsList(){const listEl=document.getElementById('cardColorsList');const noEl=document.getElementById('noCardColors');listEl.innerHTML='';if(!currentUser)return;const snap=await db.ref('users').once('value');const users=snap.val();if(!users||Object.keys(users).length===0){noEl.style.display='block';return;}noEl.style.display='none';for(let uid in users){if(users[uid].status!=='approved')continue;if(uid===currentUser.id)continue;const user=users[uid];const currentColor=userCardColors[uid]||'';const item=document.createElement('div');item.className='card-color-item';const colorButtonsHtml=cardColorList.map(color=>{const isActive=(currentColor===color.id);return `<div class="card-color-btn ${isActive?'active':''}" style="background:${color.bgGradient};border-color:${color.border};" onclick="setUserCardColor('${uid}','${color.id}')" title="${color.name}"></div>`;}).join('');item.innerHTML=`<div class="card-color-info"><img src="${user.avatar||'https://via.placeholder.com/35'}" onerror="this.src='https://via.placeholder.com/35'"><div class="card-color-name">${user.name||'مستخدم'}</div></div><div class="card-color-buttons">${colorButtonsHtml}${currentColor?`<div class="card-color-btn" style="background:#333;border-color:#ef4444;" onclick="setUserCardColor('${uid}','')" title="إزالة اللون">🗑️</div>`:''}</div>`;listEl.appendChild(item);}}
+
+function playScrabbleSound(type) {
+    try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.type = "sine";
+        gainNode.gain.value = 0.28;
+        if(type==="correct"){oscillator.frequency.value=880;oscillator.start();gainNode.gain.exponentialRampToValueAtTime(0.00001,audioCtx.currentTime+0.65);oscillator.stop(audioCtx.currentTime+0.65);setTimeout(()=>{const osc2=audioCtx.createOscillator();const gain2=audioCtx.createGain();osc2.connect(gain2);gain2.connect(audioCtx.destination);osc2.frequency.value=1100;gain2.gain.value=0.22;osc2.start();gain2.gain.exponentialRampToValueAtTime(0.00001,audioCtx.currentTime+0.5);osc2.stop(audioCtx.currentTime+0.5);},130);}
+        else if(type==="wrong"){oscillator.frequency.value=420;oscillator.start();gainNode.gain.exponentialRampToValueAtTime(0.00001,audioCtx.currentTime+0.85);oscillator.stop(audioCtx.currentTime+0.85);setTimeout(()=>{const osc2=audioCtx.createOscillator();const gain2=audioCtx.createGain();osc2.connect(gain2);gain2.connect(audioCtx.destination);osc2.frequency.value=310;gain2.gain.value=0.2;osc2.start();gain2.gain.exponentialRampToValueAtTime(0.00001,audioCtx.currentTime+0.7);osc2.stop(audioCtx.currentTime+0.7);},210);}
+        else if(type==="hint"){oscillator.frequency.value=660;oscillator.start();gainNode.gain.exponentialRampToValueAtTime(0.00001,audioCtx.currentTime+0.4);oscillator.stop(audioCtx.currentTime+0.4);}
+        else if(type==="next"){oscillator.frequency.value=523.25;oscillator.start();gainNode.gain.exponentialRampToValueAtTime(0.00001,audioCtx.currentTime+0.3);oscillator.stop(audioCtx.currentTime+0.3);}
+        setTimeout(()=>audioCtx.close().catch(()=>{}),1000);
+    } catch(e){}
+}
+function scrambleScrabbleWord(word){
+    let arr=word.split('');
+    for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+    let sc=arr.join('');
+    if(sc===word&&word.length>1){let t=sc.split('');[t[0],t[1]]=[t[1],t[0]];sc=t.join('');}
+    return sc;
+}
+function updateScrabbleHintsUI(){
+    let remaining=3-scrabbleHintsGiven;
+    document.getElementById('scrabbleRemainingHintsDisplay').innerHTML=`<i class="fas fa-brain"></i> التلميحات: ${remaining}`;
+    for(let i=0;i<3;i++){document.getElementById(`scrabbleHint${i+1}Btn`).disabled=scrabbleHintsUsed[i]||scrabbleGameLocked||(scrabbleHintsGiven>=3);}
+}
+function giveScrabbleHint(index){
+    if(scrabbleGameLocked){playScrabbleSound("wrong");document.getElementById('scrabbleFeedbackMsg').innerHTML=`<i class="fas fa-ban"></i> انتهت الجولة! اضغط "كلمة جديدة"`;return;}
+    if(scrabbleHintsUsed[index]){playScrabbleSound("wrong");document.getElementById('scrabbleFeedbackMsg').innerHTML=`<i class="fas fa-exclamation"></i> هذا التلميح استُخدم سابقاً!`;return;}
+    if(scrabbleHintsGiven>=3){playScrabbleSound("wrong");document.getElementById('scrabbleFeedbackMsg').innerHTML=`<i class="fas fa-times"></i> لا توجد تلميحات متبقية!`;return;}
+    const currentWord=scrabbleWordsDB[scrabbleCurrentWordIndex];
+    const hintText=currentWord.hints[index];
+    if(!hintText){document.getElementById('scrabbleFeedbackMsg').innerHTML=`<i class="fas fa-question"></i> لا يوجد تلميح محدد.`;return;}
+    scrabbleHintsUsed[index]=true;
+    scrabbleHintsGiven++;
+    document.getElementById('scrabbleFeedbackMsg').innerHTML=`<i class="fas fa-info-circle"></i> 🔮 التلميح ${index+1}: ${hintText}`;
+    updateScrabbleHintsUI();
+    playScrabbleSound("hint");
+}
+function loadScrabbleNewWord(){
+    scrabbleGameLocked=false;
+    const correctWord=scrabbleWordsDB[scrabbleCurrentWordIndex].correct;
+    scrabbleCurrentScrambled=scrambleScrabbleWord(correctWord);
+    document.getElementById('scrambledWordScrabble').innerText=scrabbleCurrentScrambled;
+    document.getElementById('scrabbleUserAnswer').value="";
+    document.getElementById('scrabbleUserAnswer').disabled=false;
+    document.getElementById('scrabbleFeedbackMsg').innerHTML=`<i class="fas fa-keyboard"></i> اكتب الكلمة الصحيحة...`;
+    document.getElementById('scrabbleUserAnswer').focus();
+    scrabbleHintsUsed=[false,false,false];
+    scrabbleHintsGiven=0;
+    updateScrabbleHintsUI();
+    playScrabbleSound("next");
+}
+function nextScrabbleWord(){
+    let newIndex=scrabbleCurrentWordIndex;
+    while(newIndex===scrabbleCurrentWordIndex&&scrabbleWordsDB.length>1){newIndex=Math.floor(Math.random()*scrabbleWordsDB.length);}
+    scrabbleCurrentWordIndex=newIndex;
+    loadScrabbleNewWord();
+}
+function checkScrabbleAnswer(){
+    if(scrabbleGameLocked){playScrabbleSound("wrong");document.getElementById('scrabbleFeedbackMsg').innerHTML=`<i class="fas fa-lock"></i> انتهت هذه الكلمة! اضغط "كلمة جديدة"`;return;}
+    const userAnswer=document.getElementById('scrabbleUserAnswer').value.trim();
+    if(userAnswer===""){playScrabbleSound("wrong");document.getElementById('scrabbleFeedbackMsg').innerHTML=`<i class="fas fa-eraser"></i> اكتب إجابة أولاً!`;return;}
+    const correctWord=scrabbleWordsDB[scrabbleCurrentWordIndex].correct;
+    if(userAnswer===correctWord){scrabbleScore++;document.getElementById('scrabbleScoreDisplay').innerHTML=`<i class="fas fa-gem"></i> النقاط: ${scrabbleScore}`;document.getElementById('scrabbleFeedbackMsg').innerHTML=`<i class="fas fa-crown"></i> ✅ إجابة صحيحة! +1 نقطة ✅`;scrabbleGameLocked=true;document.getElementById('scrabbleUserAnswer').disabled=true;updateScrabbleHintsUI();playScrabbleSound("correct");}
+    else{document.getElementById('scrabbleFeedbackMsg').innerHTML=`<i class="fas fa-skull-crossbones"></i> ❌ خطأ! الإجابة: "${correctWord}"`;scrabbleGameLocked=true;document.getElementById('scrabbleUserAnswer').disabled=true;updateScrabbleHintsUI();playScrabbleSound("wrong");}
+}
+function openScrabbleGame(){
+    document.getElementById('plusMenu').classList.remove('show');
+    scrabbleCurrentWordIndex=Math.floor(Math.random()*scrabbleWordsDB.length);
+    scrabbleScore=0;
+    document.getElementById('scrabbleScoreDisplay').innerHTML=`<i class="fas fa-gem"></i> النقاط: 0`;
+    loadScrabbleNewWord();
+    document.getElementById('scrabbleGameOverlay').classList.add('show');
+}
+function closeScrabbleGame(){document.getElementById('scrabbleGameOverlay').classList.remove('show');}
+
+function startBanCheck(){if(bannedCheckInterval)clearInterval(bannedCheckInterval);bannedCheckInterval=setInterval(async()=>{if(!currentUser)return;try{const snap=await db.ref('banned_users/'+currentUser.id).once('value');if(snap.val()){showBannedScreen();}else{hideBannedScreen();}}catch(e){}},2000);}
+function showBannedScreen(){document.getElementById('chatApp').style.display='none';document.getElementById('privateChatOverlay').style.display='none';document.getElementById('bannedScreen').style.display='flex';}
+function hideBannedScreen(){document.getElementById('bannedScreen').style.display='none';if(currentUser&&!bannedUsers[currentUser.id]){document.getElementById('chatApp').style.display='block';}}
+async function isBlockedFromRegister(){const bannedSnap=await db.ref('banned_users').once('value');const banned=bannedSnap.val()||{};const savedId=localStorage.getItem('ishq_user_id');if(savedId&&banned[savedId])return true;return false;}
+async function initApp(){try{const blocked=await isBlockedFromRegister();if(blocked){showBannedScreen();document.getElementById('splashScreen').style.display='none';startBanCheck();return;}await auth.signInAnonymously();await loadTheme();await loadUserColorsSettings();await loadUserCardColors();await loadWatchBotSettings();await loadAntiSpamSettings();watchUserCardColors();checkUserSession();}catch(error){setTimeout(()=>initApp(),3000);}}
+
+function initStickerPanel(){
+    const panel = document.getElementById('stickerPanel');
+    if(!panel) return;
+    panel.innerHTML = '';
+    stickers.forEach(sticker => {
+        const img = document.createElement('img');
+        img.src = sticker;
+        img.className = 'sticker-option';
+        img.onclick = () => {
+            sendSticker(sticker);
+            closeStickerKeyboard();
+        };
+        img.onerror = () => { img.style.display = 'none'; };
+        panel.appendChild(img);
+    });
+}
+
+function toggleStickerKeyboard() {
+    const panel = document.getElementById('stickerPanel');
+    if(!panel) return;
+    if(panel.classList.contains('show')){
+        panel.classList.remove('show');
+        document.getElementById('messageInput').focus();
+    } else {
+        panel.classList.add('show');
+        document.getElementById('messageInput').blur();
+    }
+}
+
+function closeStickerKeyboard() {
+    const panel = document.getElementById('stickerPanel');
+    if(panel) panel.classList.remove('show');
+}
+
+async function sendSticker(stickerUrl){
+    if(!currentUser) return;
+    if(bannedUsers[currentUser.id]){showBannedScreen();return;}
+    if(mutedUsers[currentUser.id]){alert('🔇 لقد تم كتمك');return;}
+    await db.ref('messages').push({userId:currentUser.id,userName:currentUser.name,userAvatar:currentUser.avatar||'',text:encodeText('[ملصق]'),stickerUrl:stickerUrl,timestamp:Date.now()});
+    scrollToBottom();
+    await checkAndDeleteMessages();
+}
+async function loadBotSettings(){const snap=await db.ref('botSettings').once('value');const settings=snap.val()||{};botEnabled=settings.enabled!==false;poems=settings.poems||poems;if(poems.length===0){poems=["يا بغداد يا جنة الدنيا وريحانها","على دجلة جسر المحبة يوصلنا","بغداد يا أم المدائن يا هوى الروح","شمس بغداد تشرق من جديد كل يوم","أهل العراق أهل الكرم والنخوة","يا طير يا طاير على دجلة الحبيبة","بغداد ترابك ذهب وميتك شهادة","من الرشيد لباب المعظم سلام","عيون المها بين الرصافة والجسر","يا كرخ يا أصل الحضارة والتاريخ"];}}
+async function toggleBot(enable){botEnabled=enable;await db.ref('botSettings/enabled').set(enable);updateBotUI();}
+async function addPoem(){const input=document.getElementById('newPoemInput');const text=input.value.trim();if(!text)return;poems.push(text);await db.ref('botSettings/poems').set(poems);input.value='';renderPoemList();}
+async function deletePoem(index){poems.splice(index,1);await db.ref('botSettings/poems').set(poems);renderPoemList();}
+function renderPoemList(){const list=document.getElementById('botPoemList');list.innerHTML=poems.map((p,i)=>`<div class="bot-poem-item"><span>${p}</span><button onclick="deletePoem(${i})"><i class="fas fa-trash"></i></button></div>`).join('');}
+function updateBotUI(){const dot=document.getElementById('botStatusDot');const txt=document.getElementById('botStatusText');if(botEnabled){dot.className='bot-status-dot active';txt.innerText='مفعل';}else{dot.className='bot-status-dot';txt.innerText='متوقف';}}
+function openBotControl(){document.getElementById('sidebar').classList.remove('open');updateBotUI();renderPoemList();document.getElementById('botControlOverlay').style.display='flex';}
+function closeBotControl(){document.getElementById('botControlOverlay').style.display='none';}
+async function checkPoetry(text){if(!botEnabled)return false;const t=text.trim();if(t==='شعر'||t==='شعر '){const poem=poems[Math.floor(Math.random()*poems.length)];await db.ref('messages').push({userId:BOT_ID,userName:BOT_NAME,userAvatar:BOT_AVATAR,text:encodeText(poem),timestamp:Date.now(),isBot:true});return true;}return false;}
+function closeNotification(){document.getElementById('notifCard').style.display='none';document.getElementById('notifOverlay').style.display='none';}
+function showNotification(data){document.getElementById('notifTitle').innerText=data.title||'';document.getElementById('notifMessage').innerText=data.message||'';document.getElementById('notifSender').innerText=data.sender||'';document.getElementById('notifCard').style.display='block';document.getElementById('notifOverlay').style.display='block';}
+function watchNotifications(){db.ref('notifications').on('value',(snap)=>{const notifs=snap.val();if(!notifs)return;const keys=Object.keys(notifs);if(keys.length===0)return;const lastKey=keys[keys.length-1];const lastNotif=notifs[lastKey];if(lastNotif.timestamp&&(Date.now()-lastNotif.timestamp<5000)){showNotification(lastNotif);db.ref('notifications/'+lastKey).remove();}});}
+function openSendNotif(){document.getElementById('sendNotifOverlay').style.display='flex';document.getElementById('sidebar').classList.remove('open');}
+function closeSendNotif(){document.getElementById('sendNotifOverlay').style.display='none';document.getElementById('notifText').value='';}
+async function publishNotification(){const text=document.getElementById('notifText').value.trim();if(!text){alert('❌ الرجاء كتابة نص الإشعار');return;}await db.ref('notifications').push({icon:'📢',title:'👑 إشعار للأعضاء الكرام',message:text,sender:`أرسل بواسطة: ${currentUser.name}`,timestamp:Date.now()});closeSendNotif();}
+async function checkAndDeleteMessages(){const snapshot=await db.ref('messages').once('value');const messages=snapshot.val();if(!messages)return;if(Object.keys(messages).length>=MAX_MESSAGES&&!deleteTimeout){const alertDiv=document.createElement('div');alertDiv.className='delete-alert';alertDiv.innerHTML=`<i class="fas fa-trash-alt" style="font-size:30px;margin-bottom:10px;display:block;"></i>⚠️ تم الوصول إلى ${MAX_MESSAGES} رسالة ⚠️<br>سيتم حذف جميع الرسائل بعد 5 ثواني...`;document.body.appendChild(alertDiv);deleteTimeout=setTimeout(async()=>{for(let key in messages){await db.ref('messages/'+key).remove();}deleteTimeout=null;if(alertDiv)alertDiv.remove();await db.ref('messages').push({userId:SYSTEM_BOT_ID,userName:SYSTEM_BOT_NAME,userAvatar:SYSTEM_BOT_AVATAR,text:encodeText('✨ تم حذف الرسائل القديمة. دردشة جديدة! ✨'),timestamp:Date.now(),isSystem:true});},5000);}}
+async function checkUserSession(){const savedUserId=localStorage.getItem('ishq_user_id');if(savedUserId){try{const banSnap=await db.ref('banned_users/'+savedUserId).once('value');if(banSnap.val()){showBannedScreen();startBanCheck();return;}const snapshot=await db.ref('users/'+savedUserId).once('value');if(snapshot.exists()){const user=snapshot.val();if(user.status==='pending'){showWaitingScreen();return;}currentUser=user;currentUser.userId=currentUser.id;await loadBannedUsers();await loadUserRanks();await loadBotSettings();await loadTheme();await loadUserColorsSettings();await loadUserCardColors();await loadWatchBotSettings();await loadAntiSpamSettings();await checkUserMutedStatus();watchNotifications();watchUserCardColors();startMutedUsersWatcher();startAntiSpamWatcher();showApp();startBanCheck();return;}}catch(e){}}showLoginScreen();}
+function showWaitingScreen(){const waitHTML=`<div id="waitingScreen" class="waiting-screen"><div class="waiting-card"><div class="spinner">⏳</div><h2>حسابك قيد المراجعة</h2><p>ينتظر موافقة صاحب التطبيق 👑</p><button onclick="localStorage.clear();location.reload();" style="background:#ef4444;border:none;padding:10px 20px;border-radius:50px;color:white;margin-top:15px;cursor:pointer;">تسجيل الخروج</button></div></div>`;document.body.insertAdjacentHTML('beforeend',waitHTML);const checkInterval=setInterval(async()=>{const uid=localStorage.getItem('ishq_user_id');if(!uid){clearInterval(checkInterval);return;}const snap=await db.ref('users/'+uid).once('value');const user=snap.val();if(user&&user.status==='approved'){clearInterval(checkInterval);const ws=document.getElementById('waitingScreen');if(ws)ws.remove();localStorage.setItem('ishq_user_data',JSON.stringify(user));currentUser=user;currentUser.userId=user.id;await loadBannedUsers();await loadUserRanks();watchNotifications();showApp();startBanCheck();}},3000);}
+async function showLoginScreen(){const blocked=await isBlockedFromRegister();if(blocked){showBannedScreen();startBanCheck();return;}const loginHTML=`<div id="loginScreen" class="login-fullscreen"><div class="login-card-custom"><div style="width:70px;height:70px;background:linear-gradient(135deg,#8b5cf6,#a855f7);border-radius:25px;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;"><i class="fas fa-heart" style="font-size:35px;color:white;"></i></div><h1 style="font-size:1.8rem;color:white;margin-bottom:5px;">عشق بغداد</h1><p style="color:#a855f7;margin-bottom:25px;">سجل حسابك وابدأ المحادثة</p><div id="coverPreviewLogin" onclick="document.getElementById('coverInputLogin').click()" style="width:100%;height:160px;background:rgba(139,92,246,0.15);border-radius:20px;border:2px dashed #8b5cf6;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-bottom:15px;overflow:hidden;"><div id="coverPlaceholderLogin" style="text-align:center;color:#888;"><i class="fas fa-cloud-upload-alt" style="font-size:40px;color:#a855f7;"></i><p>صورة الغلاف</p></div><img id="coverImageLogin" style="display:none;width:100%;height:100%;object-fit:cover;"></div><input type="file" id="coverInputLogin" accept="image/*" style="display:none;"><div id="avatarPreviewLogin" onclick="document.getElementById('avatarInputLogin').click()" style="width:100px;height:100px;background:rgba(15,12,31,0.9);border-radius:50%;border:4px solid #a855f7;margin:-40px auto 15px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;"><div id="avatarPlaceholderLogin"><i class="fas fa-user-circle" style="font-size:45px;color:#a855f7;"></i></div><img id="avatarImageLogin" style="display:none;width:100%;height:100%;object-fit:cover;"></div><input type="file" id="avatarInputLogin" accept="image/*" style="display:none;"><input type="text" id="userNameLogin" placeholder="الاسم الكامل" style="width:100%;padding:12px;margin:10px 0;border-radius:50px;background:rgba(255,255,255,0.08);border:1px solid #8b5cf6;color:white;"><input type="number" id="userAgeLogin" placeholder="العمر" style="width:100%;padding:12px;margin:10px 0;border-radius:50px;background:rgba(255,255,255,0.08);border:1px solid #8b5cf6;color:white;"><textarea id="userBioLogin" placeholder="نبذة عني" rows="2" style="width:100%;padding:12px;margin:10px 0;border-radius:20px;background:rgba(255,255,255,0.08);border:1px solid #8b5cf6;color:white;"></textarea><button id="registerLoginBtn" style="width:100%;padding:14px;background:linear-gradient(135deg,#8b5cf6,#a855f7);border:none;border-radius:50px;color:white;font-weight:bold;cursor:pointer;margin-top:10px;">تسجيل الدخول</button><div id="loginError" style="color:#f87171;font-size:12px;margin-top:10px;display:none;"></div></div></div>`;document.body.insertAdjacentHTML('beforeend',loginHTML);let sc=null,sa=null;function cc(file,mw,mh,cb){if(!file){cb(null);return;}const r=new FileReader();r.onload=function(e){const img=new Image();img.onload=function(){let w=img.width,h=img.height;if(w>mw){h=(h*mw)/w;w=mw;}if(h>mh){w=(w*mh)/h;h=mh;}const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);cb(cv.toDataURL('image/jpeg',0.8));};img.src=e.target.result;};r.readAsDataURL(file);}document.getElementById('coverInputLogin').addEventListener('change',function(e){const f=e.target.files[0];if(f){const r=new FileReader();r.onload=function(ev){document.getElementById('coverImageLogin').src=ev.target.result;document.getElementById('coverImageLogin').style.display='block';document.getElementById('coverPlaceholderLogin').style.display='none';};r.readAsDataURL(f);sc=f;}});document.getElementById('avatarInputLogin').addEventListener('change',function(e){const f=e.target.files[0];if(f){const r=new FileReader();r.onload=function(ev){document.getElementById('avatarImageLogin').src=ev.target.result;document.getElementById('avatarImageLogin').style.display='block';document.getElementById('avatarPlaceholderLogin').style.display='none';};r.readAsDataURL(f);sa=f;}});document.getElementById('registerLoginBtn').addEventListener('click',async function(){const blocked=await isBlockedFromRegister();if(blocked){document.getElementById('loginScreen').remove();showBannedScreen();startBanCheck();return;}const name=document.getElementById('userNameLogin').value.trim();const age=document.getElementById('userAgeLogin').value.trim();const bio=document.getElementById('userBioLogin').value.trim()||'❤️ أعشق بغداد';const ed=document.getElementById('loginError');if(!name){ed.innerText='❌ الرجاء إدخال الاسم';ed.style.display='block';return;}if(name.length<2){ed.innerText='❌ الاسم يجب أن يكون حرفين على الأقل';ed.style.display='block';return;}if(!age){ed.innerText='❌ الرجاء إدخال العمر';ed.style.display='block';return;}const an=parseInt(age);if(isNaN(an)||an<12||an>100){ed.innerText='❌ العمر يجب أن يكون بين 12 و 100 سنة';ed.style.display='block';return;}ed.style.display='none';const btn=document.getElementById('registerLoginBtn');btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> جاري التسجيل...';let cb='',ab='';if(sc){await new Promise((rs)=>{cc(sc,512,1024,(r)=>{cb=r||'';rs();});});}if(sa){await new Promise((rs)=>{cc(sa,300,300,(r)=>{ab=r||'';rs();});});}const uid=Date.now().toString();const ud={id:uid,name,age,bio,avatar:ab,cover:cb,createdAt:Date.now(),online:false,status:'pending'};await db.ref('users/'+uid).set(ud);localStorage.setItem('ishq_user_id',uid);localStorage.setItem('ishq_user_data',JSON.stringify(ud));document.getElementById('loginScreen').remove();showWaitingScreen();});}
+function showEditProfileScreen(){const editHTML=`<div id="editScreen" class="edit-fullscreen"><div class="edit-card-custom"><div style="width:70px;height:70px;background:linear-gradient(135deg,#8b5cf6,#a855f7);border-radius:25px;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;"><i class="fas fa-user-edit" style="font-size:35px;color:white;"></i></div><h1 style="font-size:1.8rem;color:white;margin-bottom:5px;">تعديل الملف الشخصي</h1><p style="color:#a855f7;margin-bottom:25px;">قم بتحديث بياناتك</p><div id="coverPreviewEdit" onclick="document.getElementById('coverInputEdit').click()" style="width:100%;height:160px;background:rgba(139,92,246,0.15);border-radius:20px;border:2px dashed #8b5cf6;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-bottom:15px;overflow:hidden;"><div id="coverPlaceholderEdit" style="text-align:center;color:#888;"><i class="fas fa-cloud-upload-alt" style="font-size:40px;color:#a855f7;"></i><p>صورة الغلاف</p></div><img id="coverImageEdit" style="display:none;width:100%;height:100%;object-fit:cover;"></div><input type="file" id="coverInputEdit" accept="image/*" style="display:none;"><div id="avatarPreviewEdit" onclick="document.getElementById('avatarInputEdit').click()" style="width:100px;height:100px;background:rgba(15,12,31,0.9);border-radius:50%;border:4px solid #a855f7;margin:-40px auto 15px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;"><div id="avatarPlaceholderEdit"><i class="fas fa-user-circle" style="font-size:45px;color:#a855f7;"></i></div><img id="avatarImageEdit" style="display:none;width:100%;height:100%;object-fit:cover;"></div><input type="file" id="avatarInputEdit" accept="image/*" style="display:none;"><input type="text" id="userNameEdit" placeholder="الاسم الكامل" value="${escapeHtml(currentUser.name)}" style="width:100%;padding:12px;margin:10px 0;border-radius:50px;background:rgba(255,255,255,0.08);border:1px solid #8b5cf6;color:white;"><input type="number" id="userAgeEdit" placeholder="العمر" value="${currentUser.age||''}" style="width:100%;padding:12px;margin:10px 0;border-radius:50px;background:rgba(255,255,255,0.08);border:1px solid #8b5cf6;color:white;"><textarea id="userBioEdit" placeholder="نبذة عني" rows="2" style="width:100%;padding:12px;margin:10px 0;border-radius:20px;background:rgba(255,255,255,0.08);border:1px solid #8b5cf6;color:white;">${escapeHtml(currentUser.bio||'❤️ أعشق بغداد')}</textarea><button id="saveEditBtn" style="width:100%;padding:14px;background:linear-gradient(135deg,#8b5cf6,#a855f7);border:none;border-radius:50px;color:white;font-weight:bold;cursor:pointer;margin-top:10px;">حفظ التغييرات</button><button id="cancelEditBtn" style="width:100%;padding:12px;background:rgba(255,255,255,0.1);border:1px solid #8b5cf6;border-radius:50px;color:white;cursor:pointer;margin-top:10px;">إلغاء</button><div id="editError" style="color:#f87171;font-size:12px;margin-top:10px;display:none;"></div></div></div>`;document.body.insertAdjacentHTML('beforeend',editHTML);if(currentUser.cover){document.getElementById('coverImageEdit').src=currentUser.cover;document.getElementById('coverImageEdit').style.display='block';document.getElementById('coverPlaceholderEdit').style.display='none';}if(currentUser.avatar){document.getElementById('avatarImageEdit').src=currentUser.avatar;document.getElementById('avatarImageEdit').style.display='block';document.getElementById('avatarPlaceholderEdit').style.display='none';}let sc2=null,sa2=null;function cc2(file,mw,mh,cb){if(!file){cb(null);return;}const r=new FileReader();r.onload=function(e){const img=new Image();img.onload=function(){let w=img.width,h=img.height;if(w>mw){h=(h*mw)/w;w=mw;}if(h>mh){w=(w*mh)/h;h=mh;}const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);cb(cv.toDataURL('image/jpeg',0.8));};img.src=e.target.result;};r.readAsDataURL(file);}document.getElementById('coverInputEdit').addEventListener('change',function(e){const f=e.target.files[0];if(f){const r=new FileReader();r.onload=function(ev){document.getElementById('coverImageEdit').src=ev.target.result;document.getElementById('coverImageEdit').style.display='block';document.getElementById('coverPlaceholderEdit').style.display='none';};r.readAsDataURL(f);sc2=f;}});document.getElementById('avatarInputEdit').addEventListener('change',function(e){const f=e.target.files[0];if(f){const r=new FileReader();r.onload=function(ev){document.getElementById('avatarImageEdit').src=ev.target.result;document.getElementById('avatarImageEdit').style.display='block';document.getElementById('avatarPlaceholderEdit').style.display='none';};r.readAsDataURL(f);sa2=f;}});document.getElementById('saveEditBtn').addEventListener('click',async function(){const nn=document.getElementById('userNameEdit').value.trim();const na=document.getElementById('userAgeEdit').value.trim();const nb=document.getElementById('userBioEdit').value.trim()||'❤️ أعشق بغداد';const ed=document.getElementById('editError');if(!nn){ed.innerText='❌ الرجاء إدخال الاسم';ed.style.display='block';return;}if(nn.length<2){ed.innerText='❌ الاسم يجب أن يكون حرفين على الأقل';ed.style.display='block';return;}if(!na){ed.innerText='❌ الرجاء إدخال العمر';ed.style.display='block';return;}const an=parseInt(na);if(isNaN(an)||an<12||an>100){ed.innerText='❌ العمر يجب أن يكون بين 12 و 100 سنة';ed.style.display='block';return;}ed.style.display='none';const btn=document.getElementById('saveEditBtn');btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> جاري الحفظ...';let cb=currentUser.cover||'',ab=currentUser.avatar||'';if(sc2){await new Promise((rs)=>{cc2(sc2,512,1024,(r)=>{if(r)cb=r;rs();});});}if(sa2){await new Promise((rs)=>{cc2(sa2,300,300,(r)=>{if(r)ab=r;rs();});});}const up={name:nn,age:na,bio:nb,cover:cb,avatar:ab};await db.ref('users/'+currentUser.id).update(up);currentUser={...currentUser,...up};const sd={id:currentUser.id,name:currentUser.name,age:currentUser.age,bio:currentUser.bio,avatar:currentUser.avatar,cover:currentUser.cover,createdAt:currentUser.createdAt,status:currentUser.status};localStorage.setItem('ishq_user_data',JSON.stringify(sd));document.getElementById('headerName').innerText=currentUser.name;if(currentUser.avatar)document.getElementById('headerAvatar').src=currentUser.avatar;document.getElementById('editScreen').remove();alert('✅ تم تحديث الملف الشخصي بنجاح');});document.getElementById('cancelEditBtn').addEventListener('click',function(){document.getElementById('editScreen').remove();});}
+async function loadBannedUsers(){const snap=await db.ref('banned_users').once('value');bannedUsers=snap.val()||{};}
+async function loadUserRanks(){const snap=await db.ref('user_ranks').once('value');userRanks=snap.val()||{};}
+function getRankPrefix(uid){const rank=userRanks[uid];if(!rank)return'';if(rank.type==='owner')return'👑 ';if(rank.type==='coowner')return'💠 ';if(rank.type==='super')return'⭐ ';if(rank.type==='admin')return'🛡️ ';if(rank.type==='vip')return'💎 ';return'';}
+async function showUserProfile(uid){const snapshot=await db.ref('users/'+uid).once('value');const user=snapshot.val();if(!user)return;const mc=document.getElementById('profileModalContent');const cd=document.getElementById('profileCover');const cp=document.getElementById('profileCoverPlaceholder');const ci=document.getElementById('profileCoverImg');const ai=document.getElementById('profileAvatarImg');const nd=document.getElementById('profileName');const rd=document.getElementById('profileRankBadge');const dd=document.getElementById('profileDetails');const ia=document.getElementById('iconAge');const ib=document.getElementById('iconBio');const ij=document.getElementById('iconJoin');const contactBtn=document.getElementById('profileContactBtn');const rank=userRanks[uid];const rt=rank?rank.type:null;mc.className='profile-modal-content';cd.className='profile-cover';ai.className='profile-avatar';nd.className='profile-name';rd.className='profile-rank-badge';dd.className='profile-details';ia.className='detail-icon';ib.className='detail-icon';ij.className='detail-icon';cp.style.background="linear-gradient(135deg,#8b5cf6,#a855f7)";document.getElementById('profileAge').innerText=user.age||'—';document.getElementById('profileBio').innerText=user.bio||'❤️ أعشق بغداد';if(user.cover){ci.src=user.cover;ci.style.display='block';cp.style.display='none';}else{ci.style.display='none';cp.style.display='flex';}ai.src=user.avatar||'https://via.placeholder.com/100';document.getElementById('profileJoinDate').innerHTML=user.createdAt?new Date(user.createdAt).toLocaleDateString('ar-EG'):'—';if(rt==='owner'){mc.classList.add('profile-owner');cd.classList.add('cover-owner');ai.classList.add('avatar-owner');nd.classList.add('name-owner');dd.classList.add('details-owner');ia.classList.add('icon-owner');ib.classList.add('icon-owner');ij.classList.add('icon-owner');rd.classList.add('badge-owner');rd.innerHTML=`👑 ${rank.name}`;nd.innerHTML=`👑 ${user.name}`;}else if(rt==='coowner'){mc.classList.add('profile-coowner');cd.classList.add('cover-coowner');ai.classList.add('avatar-coowner');nd.classList.add('name-coowner');dd.classList.add('details-coowner');ia.classList.add('icon-coowner');ib.classList.add('icon-coowner');ij.classList.add('icon-coowner');rd.classList.add('badge-coowner');rd.innerHTML=`💠 ${rank.name}`;nd.innerHTML=`💠 ${user.name}`;}else if(rt==='super'){mc.classList.add('profile-super');cd.classList.add('cover-super');ai.classList.add('avatar-super');nd.classList.add('name-super');dd.classList.add('details-super');ia.classList.add('icon-super');ib.classList.add('icon-super');ij.classList.add('icon-super');rd.classList.add('badge-super');rd.innerHTML=`⭐ ${rank.name}`;nd.innerHTML=`⭐ ${user.name}`;}else if(rt==='admin'){mc.classList.add('profile-admin');cd.classList.add('cover-admin');ai.classList.add('avatar-admin');nd.classList.add('name-admin');dd.classList.add('details-admin');ia.classList.add('icon-admin');ib.classList.add('icon-admin');ij.classList.add('icon-admin');rd.classList.add('badge-admin');rd.innerHTML=`🛡️ ${rank.name}`;nd.innerHTML=`🛡️ ${user.name}`;}else if(rt==='vip'){mc.classList.add('profile-default');ai.classList.add('avatar-default');dd.classList.add('details-default');ia.classList.add('icon-default');ib.classList.add('icon-default');ij.classList.add('icon-default');rd.classList.add('badge-vip');rd.innerHTML=`💎 ${rank.name}`;nd.innerHTML=user.name;}else{mc.classList.add('profile-default');ai.classList.add('avatar-default');dd.classList.add('details-default');ia.classList.add('icon-default');ib.classList.add('icon-default');ij.classList.add('icon-default');rd.style.display='none';nd.innerHTML=user.name;}rd.style.display='inline-block';if(uid!==currentUser.id){contactBtn.style.display='block';contactBtn.onclick=()=>{closeProfileModalOverlay();openPrivateChat(uid);};}else{contactBtn.style.display='none';}document.getElementById('profileModalOverlay').style.display='flex';}
+function getPrivateChatId(uid1,uid2){return uid1<uid2?`${uid1}_${uid2}`:`${uid2}_${uid1}`;}
+async function openPrivateChat(peerId){if(!currentUser||peerId===currentUser.id)return;privateChatPeerId=peerId;const snap=await db.ref('users/'+peerId).once('value');const peer=snap.val();if(!peer)return;document.getElementById('privateChatAvatar').src=peer.avatar||'https://via.placeholder.com/36';document.getElementById('privateChatName').innerText=peer.name||'مستخدم';document.getElementById('privateChatOverlay').style.display='flex';document.getElementById('chatApp').style.display='none';loadPrivateMessages();document.getElementById('privateMessageInput').focus();}
+function closePrivateChat(){document.getElementById('privateChatOverlay').style.display='none';document.getElementById('chatApp').style.display='block';if(privateMessagesListener){db.ref('privateMessages/'+getPrivateChatId(currentUser.id,privateChatPeerId)).off('value',privateMessagesListener);privateMessagesListener=null;}privateChatPeerId=null;document.getElementById('privateMessagesContainer').innerHTML='';}
+function loadPrivateMessages(){const chatId=getPrivateChatId(currentUser.id,privateChatPeerId);if(privateMessagesListener){db.ref('privateMessages/'+chatId).off('value',privateMessagesListener);}privateMessagesListener=(snap)=>{const msgs=snap.val();const container=document.getElementById('privateMessagesContainer');container.innerHTML='';if(!msgs)return;const arr=Object.keys(msgs).map(k=>({id:k,...msgs[k]}));arr.sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));arr.forEach(msg=>{const isOwn=msg.userId===currentUser.id;const colorClass=isOwn?'color-own':getUserColor(msg.userId);const card=document.createElement('div');card.className='msg-card '+colorClass;const avatar=document.createElement('img');avatar.className='msg-avatar';avatar.src=msg.userAvatar||'https://via.placeholder.com/44';avatar.onclick=()=>{if(!isOwn&&msg.userId)showUserProfile(msg.userId);};const bubbleContent=document.createElement('div');bubbleContent.className='msg-bubble-content';const nameEl=document.createElement('div');nameEl.className='msg-name';const nameColorClass=getUserNameColorClass(msg.userId);if(nameColorClass)nameEl.classList.add(nameColorClass);nameEl.innerText=getRankPrefix(msg.userId)+(msg.userName||'مستخدم');const textEl=document.createElement('div');textEl.className='msg-text';textEl.innerText=decodeText(msg.text||'');const timeEl=document.createElement('div');timeEl.className='msg-time';timeEl.innerText=new Date(msg.timestamp).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});bubbleContent.appendChild(nameEl);bubbleContent.appendChild(textEl);bubbleContent.appendChild(timeEl);card.appendChild(avatar);card.appendChild(bubbleContent);container.appendChild(card);});container.scrollTop=container.scrollHeight;};db.ref('privateMessages/'+chatId).orderByChild('timestamp').on('value',privateMessagesListener);}
+async function sendPrivateMessage(){if(!privateChatPeerId||!currentUser)return;const input=document.getElementById('privateMessageInput');const text=input.value.trim();if(!text)return;input.value='';const chatId=getPrivateChatId(currentUser.id,privateChatPeerId);await db.ref('privateMessages/'+chatId).push({userId:currentUser.id,userName:currentUser.name,userAvatar:currentUser.avatar||'',text:encodeText(text),timestamp:Date.now()});}
+function updatePrivateChatBadge(){if(!currentUser)return;db.ref('privateMessages').on('value',(snap)=>{const all=snap.val()||{};let unreadCount=0;const userId=currentUser.id;for(let chatId in all){if(chatId.includes(userId)){const msgs=all[chatId];if(msgs){const msgKeys=Object.keys(msgs);if(msgKeys.length>0){const lastMsg=msgs[msgKeys[msgKeys.length-1]];if(lastMsg&&lastMsg.userId!==userId){unreadCount++;}}}}}privateChatsUnreadCount=unreadCount;const badge=document.getElementById('privateChatsBadge');if(unreadCount>0){badge.innerText=unreadCount;badge.style.display='block';}else{badge.style.display='none';}});}
+function openPrivateChatsList(){if(!currentUser)return;document.getElementById('privateChatsOverlay').style.display='flex';document.getElementById('sidebar').classList.remove('open');loadPrivateChatsList();privateChatsUnreadCount=0;document.getElementById('privateChatsBadge').style.display='none';}
+function closePrivateChatsList(){document.getElementById('privateChatsOverlay').style.display='none';}
+async function loadPrivateChatsList(){const listEl=document.getElementById('privateChatsList');const noEl=document.getElementById('noPrivateChats');listEl.innerHTML='';if(!currentUser)return;const snap=await db.ref('privateMessages').once('value');const all=snap.val()||{};const peerIds=new Set();for(let chatId in all){if(chatId.includes(currentUser.id)){const parts=chatId.split('_');const other=parts[0]===currentUser.id?parts[1]:parts[0];peerIds.add(other);}}if(peerIds.size===0){noEl.style.display='block';return;}noEl.style.display='none';for(let peerId of peerIds){const userSnap=await db.ref('users/'+peerId).once('value');const user=userSnap.val();if(!user)continue;const item=document.createElement('div');item.className='private-chat-item';item.innerHTML=`<img src="${user.avatar||'https://via.placeholder.com/45'}" onerror="this.src='https://via.placeholder.com/45'"><div class="pc-name">${user.name||'مستخدم'}</div>`;item.onclick=()=>{closePrivateChatsList();openPrivateChat(peerId);};listEl.appendChild(item);}}
+async function openPendingModal(){const list=document.getElementById('pendingList');const np=document.getElementById('noPending');list.innerHTML='';const snap=await db.ref('users').once('value');const users=snap.val();let hp=false;for(let id in users){if(users[id].status==='pending'){hp=true;const card=document.createElement('div');card.className='pending-card';card.innerHTML=`<img src="${users[id].avatar||'https://via.placeholder.com/45'}" onerror="this.src='https://via.placeholder.com/45'"><div class="pending-info"><div class="p-name">${users[id].name}</div><div class="p-bio">${users[id].bio||''} | العمر: ${users[id].age||'—'}</div></div><div class="pending-actions"><button class="btn-accept" onclick="approveUser('${id}')"><i class="fas fa-check"></i></button><button class="btn-reject" onclick="rejectUser('${id}')"><i class="fas fa-times"></i></button></div>`;list.appendChild(card);}}np.style.display=hp?'none':'block';document.getElementById('pendingModalOverlay').style.display='flex';}
+function closePendingModal(){document.getElementById('pendingModalOverlay').style.display='none';updatePendingBadge();}
+async function approveUser(uid){await db.ref('users/'+uid).update({status:'approved'});openPendingModal();}
+async function rejectUser(uid){if(!confirm('⚠️ هل أنت متأكد؟'))return;await db.ref('users/'+uid).remove();openPendingModal();}
+async function updatePendingBadge(){const snap=await db.ref('users').once('value');const users=snap.val();let c=0;for(let id in users){if(users[id].status==='pending')c++;}const badge=document.getElementById('pendingBadge');if(c>0){badge.innerText=c;badge.style.display='inline';}else{badge.style.display='none';}}
+async function openUserColors(){document.getElementById('sidebar').classList.remove('open');await loadUserColorsSettings();renderUserColorsList();document.getElementById('userColorsOverlay').style.display='flex';}
+function closeUserColors(){document.getElementById('userColorsOverlay').style.display='none';}
+async function renderUserColorsList(){const listEl=document.getElementById('userColorsList');const noEl=document.getElementById('noUsersColors');listEl.innerHTML='';if(!currentUser)return;const snap=await db.ref('users').once('value');const users=snap.val();if(!users||Object.keys(users).length===0){noEl.style.display='block';return;}noEl.style.display='none';for(let uid in users){if(users[uid].status!=='approved')continue;const user=users[uid];const currentColor=userColorsSettings[uid]||'';const item=document.createElement('div');item.className='user-list-item';let colorDotStyle='';if(currentColor==='name-glow-gold')colorDotStyle='background:#f0d060;';else if(currentColor==='name-glow-cyan')colorDotStyle='background:#00ffff;';else if(currentColor==='name-glow-pink')colorDotStyle='background:#ff69b4;';else if(currentColor==='name-glow-green')colorDotStyle='background:#00ff88;';else if(currentColor==='name-glow-purple')colorDotStyle='background:#d4a5ff;';else if(currentColor==='name-glow-rainbow')colorDotStyle='background:linear-gradient(135deg,red,yellow,green,cyan,blue,magenta);';else if(currentColor==='name-glow-neon-white')colorDotStyle='background:#ffffff;';else if(currentColor==='name-glow-neon-orange')colorDotStyle='background:#ff8c00;';else if(currentColor==='name-glow-neon-red')colorDotStyle='background:#ff2222;';else if(currentColor==='name-glow-neon-blue')colorDotStyle='background:#4488ff;';else if(currentColor==='name-glow-fire')colorDotStyle='background:#ff4400;';else if(currentColor==='name-glow-ice')colorDotStyle='background:#aaddff;';else if(currentColor==='name-glow-galaxy')colorDotStyle='background:linear-gradient(135deg,#ff00cc,#3333ff,#00ccff,#9933ff);';else colorDotStyle='background:#555;';item.innerHTML=`<div class="user-list-info"><img src="${user.avatar||'https://via.placeholder.com/35'}" onerror="this.src='https://via.placeholder.com/35'"><div class="user-list-name">${user.name||'مستخدم'}</div></div><div class="user-list-color-dot" style="${colorDotStyle}"></div><select class="color-select" onchange="setUserNameColor('${uid}', this.value)"><option value="">بدون لون</option><option value="name-glow-gold" ${currentColor==='name-glow-gold'?'selected':''}>ذهبي</option><option value="name-glow-cyan" ${currentColor==='name-glow-cyan'?'selected':''}>سماوي</option><option value="name-glow-pink" ${currentColor==='name-glow-pink'?'selected':''}>وردي</option><option value="name-glow-green" ${currentColor==='name-glow-green'?'selected':''}>أخضر</option><option value="name-glow-purple" ${currentColor==='name-glow-purple'?'selected':''}>بنفسجي</option><option value="name-glow-rainbow" ${currentColor==='name-glow-rainbow'?'selected':''}>قوس قزح</option><option value="name-glow-neon-white" ${currentColor==='name-glow-neon-white'?'selected':''}>أبيض نيون</option><option value="name-glow-neon-orange" ${currentColor==='name-glow-neon-orange'?'selected':''}>برتقالي نيون</option><option value="name-glow-neon-red" ${currentColor==='name-glow-neon-red'?'selected':''}>أحمر نيون</option><option value="name-glow-neon-blue" ${currentColor==='name-glow-neon-blue'?'selected':''}>أزرق نيون</option><option value="name-glow-fire" ${currentColor==='name-glow-fire'?'selected':''}>ناري</option><option value="name-glow-ice" ${currentColor==='name-glow-ice'?'selected':''}>جليدي</option><option value="name-glow-galaxy" ${currentColor==='name-glow-galaxy'?'selected':''}>مجرة</option></select><button class="remove-color-btn" onclick="removeUserNameColor('${uid}')" title="إزالة اللون"><i class="fas fa-times"></i></button>`;listEl.appendChild(item);}}
+async function setUserNameColor(uid,colorClass){if(!currentUser)return;const rank=userRanks[currentUser.id];if(!rank||rank.type!=='owner'){alert('❌ فقط صاحب التطبيق يمكنه تغيير ألوان الأسماء');return;}if(colorClass){userColorsSettings[uid]=colorClass;}else{delete userColorsSettings[uid];}await db.ref('user_name_colors').set(userColorsSettings);renderMessages();renderUserColorsList();}
+async function removeUserNameColor(uid){await setUserNameColor(uid,'');}
+function watchUserNameColors(){db.ref('user_name_colors').on('value',(snap)=>{userColorsSettings=snap.val()||{};renderMessages();if(document.getElementById('userColorsOverlay').style.display==='flex'){renderUserColorsList();}});}
+
+function openGameXO(){
+    document.getElementById('plusMenu').classList.remove('show');
+    document.getElementById('stickerPanel').classList.remove('show');
+    resetGameState();
+    document.getElementById('gameOverlay').classList.add('show');
+}
+function closeGame(){
+    document.getElementById('gameOverlay').classList.remove('show');
+    if(gameListener){db.ref('game_challenges/'+gameChallengeId).off('value',gameListener);gameListener=null;}
+    if(gameChallengeId&&isSearching){db.ref('game_challenges/'+gameChallengeId).remove();}
+    gameActive=false;gameOpponentId=null;gameChallengeId=null;isSearching=false;isChallenger=false;
+    document.getElementById('gameSearchArea').style.display='block';
+    document.getElementById('gameWaitingText').style.display='none';
+    document.getElementById('gameCancelSearchBtn').style.display='none';
+}
+function resetGameState(){
+    gameBoard=['','','','','','','','',''];
+    gameCurrentPlayer='X';
+    gameActive=false;
+    gameOpponentId=null;
+    gameChallengeId=null;
+    isSearching=false;
+    isChallenger=false;
+    if(gameListener){db.ref('game_challenges/'+gameChallengeId).off('value',gameListener);gameListener=null;}
+    renderGameBoardLocked();
+    document.getElementById('gameStatus').textContent='🔒 اللعبة مقفلة - ابحث عن خصم';
+    document.getElementById('gamePlayerX').textContent=currentUser?currentUser.name+' ❌':'أنت ❌';
+    document.getElementById('gamePlayerO').textContent='في الانتظار ⭕';
+    document.getElementById('gameSearchArea').style.display='block';
+    document.getElementById('gameWaitingText').style.display='none';
+    document.getElementById('gameCancelSearchBtn').style.display='none';
+}
+function renderGameBoardLocked(){
+    const board=document.getElementById('gameBoard');board.innerHTML='';
+    for(let i=0;i<9;i++){const cell=document.createElement('div');cell.className='game-cell locked';cell.textContent='·';board.appendChild(cell);}
+}
+function renderGameBoard(){
+    const board=document.getElementById('gameBoard');board.innerHTML='';
+    for(let i=0;i<9;i++){
+        const cell=document.createElement('div');cell.className='game-cell';
+        if(!gameActive)cell.classList.add('locked');
+        if(gameBoard[i]==='X'){cell.textContent='✕';cell.classList.add('x-cell');}
+        else if(gameBoard[i]==='O'){cell.textContent='○';cell.classList.add('o-cell');}
+        else{cell.textContent='';}
+        cell.addEventListener('click',()=>makeGameMove(i));
+        board.appendChild(cell);
+    }
+}
+function makeGameMove(index){
+    if(!gameActive){return;}
+    if(gameBoard[index]!=='')return;
+    if(isChallenger&&gameCurrentPlayer!=='X')return;
+    if(!isChallenger&&gameCurrentPlayer!=='O')return;
+    gameBoard[index]=gameCurrentPlayer;renderGameBoard();
+    const result=checkGameWin();
+    if(result){gameActive=false;highlightWinCells(result.combo);
+        const winnerName=result.winner==='X'?document.getElementById('gamePlayerX').textContent.split(' ')[0]:document.getElementById('gamePlayerO').textContent.split(' ')[0];
+        document.getElementById('gameStatus').textContent='🎉 فاز '+winnerName+'!';
+        if(gameChallengeId){db.ref('game_challenges/'+gameChallengeId).update({board:gameBoard,currentPlayer:gameCurrentPlayer,status:'finished',winner:result.winner});}
+        if(gameOpponentId){db.ref('messages').push({userId:SYSTEM_BOT_ID,userName:SYSTEM_BOT_NAME,userAvatar:SYSTEM_BOT_AVATAR,text:encodeText('🏆 انتهت لعبة X-O! فاز '+winnerName),timestamp:Date.now(),isGameResult:true});}
+        document.getElementById('gameSearchArea').style.display='block';
+        document.getElementById('gameWaitingText').style.display='none';
+        return;
+    }
+    if(checkGameDraw()){gameActive=false;document.getElementById('gameStatus').textContent='🤝 تعادل!';
+        if(gameChallengeId){db.ref('game_challenges/'+gameChallengeId).update({board:gameBoard,currentPlayer:gameCurrentPlayer,status:'draw'});}
+        if(gameOpponentId){db.ref('messages').push({userId:SYSTEM_BOT_ID,userName:SYSTEM_BOT_NAME,userAvatar:SYSTEM_BOT_AVATAR,text:encodeText('🤝 تعادل في لعبة X-O!'),timestamp:Date.now(),isGameResult:true});}
+        document.getElementById('gameSearchArea').style.display='block';
+        document.getElementById('gameWaitingText').style.display='none';
+        return;
+    }
+    gameCurrentPlayer=gameCurrentPlayer==='X'?'O':'X';
+    document.getElementById('gameStatus').textContent=gameCurrentPlayer==='X'?'دور '+document.getElementById('gamePlayerX').textContent.split(' ')[0]:'دور '+document.getElementById('gamePlayerO').textContent.split(' ')[0];
+    if(gameChallengeId){db.ref('game_challenges/'+gameChallengeId).update({board:gameBoard,currentPlayer:gameCurrentPlayer});}
+}
+function checkGameWin(){for(const combo of winningCombos){const[a,b,c]=combo;if(gameBoard[a]&&gameBoard[a]===gameBoard[b]&&gameBoard[a]===gameBoard[c]){return {winner:gameBoard[a],combo};}}return null;}
+function checkGameDraw(){return gameBoard.every(c=>c!=='');}
+function highlightWinCells(combo){const cells=document.querySelectorAll('#gameBoard .game-cell');combo.forEach(i=>cells[i].classList.add('win-cell'));}
+async function searchForOpponent(){
+    if(!currentUser||isSearching)return;
+    isSearching=true;isChallenger=true;
+    document.getElementById('gameSearchArea').style.display='none';
+    document.getElementById('gameWaitingText').style.display='block';
+    document.getElementById('gameCancelSearchBtn').style.display='inline-block';
+    document.getElementById('gameStatus').textContent='⏳ جاري البحث عن خصم...';
+    const challengeData={challengerId:currentUser.id,challengerName:currentUser.name,challengerAvatar:currentUser.avatar||'',timestamp:Date.now(),status:'waiting',board:['','','','','','','','',''],currentPlayer:'X'};
+    const ref=await db.ref('game_challenges').push(challengeData);
+    gameChallengeId=ref.key;
+    await db.ref('messages').push({userId:currentUser.id,userName:currentUser.name,userAvatar:currentUser.avatar||'',text:encodeText('🎮 تحدي X-O!'),isGameChallenge:true,challengeId:gameChallengeId,challengerId:currentUser.id,challengerName:currentUser.name,challengerAvatar:currentUser.avatar||'',timestamp:Date.now()});
+    listenToChallenge(gameChallengeId);
+}
+function cancelSearch(){
+    if(gameChallengeId){db.ref('game_challenges/'+gameChallengeId).remove();if(gameListener){db.ref('game_challenges/'+gameChallengeId).off('value',gameListener);gameListener=null;}}
+    isSearching=false;isChallenger=false;gameChallengeId=null;
+    document.getElementById('gameSearchArea').style.display='block';
+    document.getElementById('gameWaitingText').style.display='none';
+    document.getElementById('gameCancelSearchBtn').style.display='none';
+    document.getElementById('gameStatus').textContent='🔒 اللعبة مقفلة - ابحث عن خصم';
+    renderGameBoardLocked();
+}
+async function joinGameChallenge(challengeId,challengerId,challengerName,challengerAvatar){
+    if(!currentUser||currentUser.id===challengerId)return;
+    const snap=await db.ref('game_challenges/'+challengeId).once('value');
+    const challenge=snap.val();
+    if(!challenge||challenge.status!=='waiting'){alert('التحدي لم يعد متاحاً');return;}
+    gameChallengeId=challengeId;gameOpponentId=challengerId;isChallenger=false;isSearching=false;
+    await db.ref('game_challenges/'+challengeId).update({opponentId:currentUser.id,opponentName:currentUser.name,opponentAvatar:currentUser.avatar||'',status:'playing'});
+    gameActive=true;gameCurrentPlayer='X';
+    document.getElementById('gamePlayerX').textContent=challengerName+' ❌';
+    document.getElementById('gamePlayerO').textContent=currentUser.name+' ⭕';
+    document.getElementById('gameStatus').textContent='🎮 دور '+challengerName+': ❌';
+    document.getElementById('gameSearchArea').style.display='none';
+    document.getElementById('gameWaitingText').style.display='none';
+    document.getElementById('gameCancelSearchBtn').style.display='none';
+    document.getElementById('gameOverlay').classList.add('show');
+    renderGameBoard();
+    listenToChallenge(challengeId);
+}
+function listenToChallenge(challengeId){
+    if(gameListener)db.ref('game_challenges/'+challengeId).off('value',gameListener);
+    gameListener=db.ref('game_challenges/'+challengeId).on('value',(snap)=>{
+        const data=snap.val();
+        if(!data||Object.keys(data).length===0){if(isSearching){isSearching=false;gameChallengeId=null;document.getElementById('gameSearchArea').style.display='block';document.getElementById('gameWaitingText').style.display='none';document.getElementById('gameCancelSearchBtn').style.display='none';document.getElementById('gameStatus').textContent='🔒 اللعبة مقفلة - ابحث عن خصم';renderGameBoardLocked();}return;}
+        if(isChallenger&&data.status==='playing'&&data.opponentId){gameActive=true;gameOpponentId=data.opponentId;isSearching=false;document.getElementById('gamePlayerO').textContent=data.opponentName+' ⭕';document.getElementById('gameStatus').textContent='🎮 دورك: ❌';document.getElementById('gameSearchArea').style.display='none';document.getElementById('gameWaitingText').style.display='none';document.getElementById('gameCancelSearchBtn').style.display='none';renderGameBoard();}
+        if(data.board&&gameOpponentId&&gameActive){gameBoard=data.board;gameCurrentPlayer=data.currentPlayer;renderGameBoard();
+            if(data.status==='finished'){gameActive=false;const winnerName=data.winner==='X'?data.challengerName:data.opponentName;document.getElementById('gameStatus').textContent='🎉 فاز '+winnerName+'!';document.getElementById('gameSearchArea').style.display='block';}
+            else if(data.status==='draw'){gameActive=false;document.getElementById('gameStatus').textContent='🤝 تعادل!';document.getElementById('gameSearchArea').style.display='block';}
+            else{const turnName=gameCurrentPlayer==='X'?data.challengerName:data.opponentName;document.getElementById('gameStatus').textContent='🎮 دور '+turnName;}
+        }
+    });
+}
+
+function showApp(){
+    document.getElementById('chatApp').style.display='block';
+    document.getElementById('headerName').innerText=currentUser.name;
+    document.getElementById('headerAvatar').src=currentUser.avatar||'https://via.placeholder.com/28';
+    if(bannedUsers[currentUser.id]){showBannedScreen();return;}
+    const rank=userRanks[currentUser.id];
+    if(rank&&(rank.type==='owner'||rank.type==='coowner')){
+        document.getElementById('pendingUsersBtn').style.display='flex';
+        document.getElementById('sendNotifBtn').style.display='flex';
+        document.getElementById('botControlBtn').style.display='flex';
+        if(rank.type==='owner'){
+            document.getElementById('userColorsBtn').style.display='flex';
+            document.getElementById('cardColorsBtn').style.display='flex';
+            document.getElementById('watchBotBtn').style.display='flex';
+            document.getElementById('deleteChatBtn').style.display='flex';
+            document.getElementById('aiSettingsBtn').style.display='flex';
+            document.getElementById('unmuteBtn').style.display='flex';
+        }
+        updatePendingBadge();
+        setInterval(updatePendingBadge,10000);
+    }
+    loadMessages();
+    trackOnlineStatus();
+    updatePrivateChatBadge();
+    applyTheme();
+    watchUserNameColors();
+}
+function loadMessages(){if(messagesListener)db.ref('messages').off('value',messagesListener);messagesListener=(snap)=>{const msgs=snap.val();if(!msgs){messageCache=[];renderMessages();return;}let arr=Object.keys(msgs).map(k=>({id:k,...msgs[k]}));arr.sort((a,b)=>(a.timestamp||0)-(b.timestamp||0));messageCache=arr;renderMessages();};db.ref('messages').orderByChild('timestamp').limitToLast(50).on('value',messagesListener);}
+let renderTimer=null;
+async function renderMessages(){if(renderTimer)clearTimeout(renderTimer);renderTimer=setTimeout(async()=>{const container=document.getElementById('messagesContainer');if(!container)return;if(messageCache.length===0){container.innerHTML='<div style="text-align: center; color: #888; padding: 30px;">✨ ابدأ المحادثة</div>';return;}const fragment=document.createDocumentFragment();for(let msg of messageCache){fragment.appendChild(await createMessageNode(msg));}container.innerHTML='';container.appendChild(fragment);if(container.scrollHeight-container.scrollTop-container.clientHeight<100)scrollToBottom();},20);}
+async function createMessageNode(msg){
+    const isOwn=currentUser&&msg.userId===currentUser.id;
+    const isSystem=msg.userId===SYSTEM_BOT_ID;
+    const isBot=msg.userId===BOT_ID;
+    const isWatchBot=msg.userId===WATCH_BOT_ID;
+    if(msg.isGameChallenge){
+        const card=document.createElement('div');card.className='msg-card color-own';
+        const avatar=document.createElement('img');avatar.className='msg-avatar';avatar.src=msg.challengerAvatar||'https://via.placeholder.com/44';
+        const bubble=document.createElement('div');bubble.className='msg-bubble-content game-challenge-card';
+        bubble.innerHTML=`<div class="game-challenge-content"><div class="game-challenge-icon">🎮</div><div class="game-challenge-text">⚔️ تحدي لعبة X-O ⚔️</div><div class="game-challenge-players"><div class="game-challenge-player"><img src="${msg.challengerAvatar||'https://via.placeholder.com/40'}"><div class="game-challenge-player-name">${msg.challengerName}</div></div><span class="game-challenge-vs">⚡</span><div class="game-challenge-player"><img src="https://via.placeholder.com/40"><div class="game-challenge-player-name">في الانتظار</div></div></div>${(!isOwn&&msg.challengerId!==currentUser.id)?`<button class="game-join-btn" onclick="joinGameChallenge('${msg.challengeId}','${msg.challengerId}','${msg.challengerName}','${msg.challengerAvatar}')">🎯 انضمام</button>`:''}<div class="msg-time">${new Date(msg.timestamp).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</div></div>`;
+        card.appendChild(avatar);card.appendChild(bubble);
+        const row=document.createElement('div');row.className='message-row';row.appendChild(card);return row;
+    }
+    if(msg.isGameResult){
+        const card=document.createElement('div');card.className='msg-card color-own';
+        const avatar=document.createElement('img');avatar.className='msg-avatar';avatar.src=SYSTEM_BOT_AVATAR;
+        const bubble=document.createElement('div');bubble.className='msg-bubble-content game-result-msg';
+        bubble.innerHTML=`<div style="text-align:center;"><span style="font-size:1.5rem;">🎮</span><div class="msg-text">${decodeText(msg.text||'')}</div><div class="msg-time">${new Date(msg.timestamp).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</div></div>`;
+        card.appendChild(avatar);card.appendChild(bubble);
+        const row=document.createElement('div');row.className='message-row';row.appendChild(card);return row;
+    }
+    let userCardColor = getUserCardColor(msg.userId);
+    let baseColorClass = isOwn ? 'color-own' : getUserColor(msg.userId);
+    let finalColorClass = userCardColor ? userCardColor : baseColorClass;
+    const card=document.createElement('div');card.className='msg-card '+finalColorClass;
+    card.setAttribute('data-msg-id',msg.id);
+    if(!isSystem&&!isBot&&!isWatchBot){
+        card.addEventListener('touchstart',function(e){touchStartX=e.touches[0].clientX;touchStartY=e.touches[0].clientY;});
+        card.addEventListener('touchend',function(e){const dx=e.changedTouches[0].clientX-touchStartX;const dy=e.changedTouches[0].clientY-touchStartY;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)){setReplyTo(msg);}});
+        let md=false,mx=0;
+        card.addEventListener('mousedown',function(e){md=true;mx=e.clientX;});
+        card.addEventListener('mouseup',function(e){if(!md)return;if(Math.abs(e.clientX-mx)>50){setReplyTo(msg);}md=false;});
+        card.addEventListener('mouseleave',function(){md=false;});
+    }
+    const avatar=document.createElement('img');avatar.className='msg-avatar';
+    if(isWatchBot) avatar.src=WATCH_BOT_AVATAR;
+    else if(isSystem) avatar.src=SYSTEM_BOT_AVATAR;
+    else if(isBot) avatar.src=BOT_AVATAR;
+    else avatar.src=msg.userAvatar||'https://via.placeholder.com/44';
+    avatar.onerror=()=>{avatar.src='https://via.placeholder.com/44';};
+    if(!isOwn&&!isSystem&&!isBot&&!isWatchBot&&msg.userId) avatar.onclick=()=>{showUserProfile(msg.userId);};
+    const bubbleContent=document.createElement('div');bubbleContent.className='msg-bubble-content';
+    const nameEl=document.createElement('div');nameEl.className='msg-name';
+    const nameColorClass=getUserNameColorClass(msg.userId);
+    if(nameColorClass)nameEl.classList.add(nameColorClass);
+    if(isWatchBot) nameEl.innerText=WATCH_BOT_NAME;
+    else if(isBot) nameEl.innerText=BOT_NAME;
+    else nameEl.innerText=getRankPrefix(msg.userId)+(msg.userName||'مستخدم');
+    const textEl=document.createElement('div');textEl.className='msg-text';
+    if(msg.replyTo){const rd=document.createElement('div');rd.className='reply-quote';rd.innerHTML=`<span class="rq-name">${msg.replyTo.userName||'مستخدم'}</span><br><span class="rq-text">${decodeText(msg.replyTo.text||'').substring(0,60)}</span>`;textEl.appendChild(rd);}
+    if(msg.stickerUrl){const stickerImg=document.createElement('img');stickerImg.src=msg.stickerUrl;stickerImg.style.width='55px';stickerImg.style.height='55px';stickerImg.style.borderRadius='8px';stickerImg.style.objectFit='cover';textEl.appendChild(stickerImg);}
+    else if(msg.youtubeVideo){
+        const youtubeBox=document.createElement('div');youtubeBox.className='youtube-embed';
+        youtubeBox.innerHTML=`<iframe src="https://www.youtube.com/embed/${msg.youtubeVideo.videoId}" frameborder="0" allowfullscreen></iframe><div style="color:#eee;font-size:0.7rem;margin-top:6px;text-align:center;">▶️ ${escapeHtml(msg.youtubeVideo.title)}</div>`;
+        textEl.appendChild(youtubeBox);
+    }
+    else{textEl.appendChild(document.createTextNode(decodeText(msg.text||'')));}
+    const timeEl=document.createElement('div');timeEl.className='msg-time';timeEl.innerText=new Date(msg.timestamp).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+    bubbleContent.appendChild(nameEl);bubbleContent.appendChild(textEl);bubbleContent.appendChild(timeEl);
+    card.appendChild(avatar);card.appendChild(bubbleContent);
+    const row=document.createElement('div');row.className='message-row';row.appendChild(card);
+    return row;
+}
+function scrollToBottom(){const c=document.getElementById('messagesContainer');if(c)setTimeout(()=>{c.scrollTop=c.scrollHeight;},30);}
+function trackOnlineStatus(){const ur=db.ref('users/'+currentUser.id);ur.update({online:true,lastSeen:Date.now()});ur.onDisconnect().update({online:false,lastSeen:Date.now()});db.ref('users').on('value',(snap)=>{const users=snap.val();let online=0;for(let id in users)if(users[id].online===true)online++;document.getElementById('onlineCount').innerHTML=`🟢 متصل: ${online} مستخدم`;});}
+async function sendMessage(){
+    const input=document.getElementById('messageInput');
+    let text=input.value;
+    if(!text||!currentUser)return;
+    if(bannedUsers[currentUser.id]){showBannedScreen();return;}
+    if(mutedUsers[currentUser.id] || (await db.ref('muted_users_new/'+currentUser.id).once('value')).val()){
+        alert('🔇 لا يمكنك إرسال رسائل أثناء الكتم');
+        input.value='';
+        return;
+    }
+    const isBadWord = await checkForBadWords(currentUser.id, currentUser.name, text);
+    if(isBadWord){input.value='';return;}
+    const isSpam = await checkForSpam(currentUser.id, currentUser.name, text);
+    if(isSpam){input.value='';return;}
+    if(await checkPoetry(text)){input.value='';return;}
+    input.value='';
+    const msgData={userId:currentUser.id,userName:currentUser.name,userAvatar:currentUser.avatar||'',text:encodeText(text),timestamp:Date.now()};
+    if(replyTo){msgData.replyTo={id:replyTo.id,userId:replyTo.userId,userName:replyTo.userName,text:replyTo.text,userAvatar:replyTo.userAvatar};cancelReply();}
+    let sent=false,attempts=0;
+    while(!sent&&attempts<3){
+        try{
+            await db.ref('messages').push(msgData);
+            sent=true;
+            scrollToBottom();
+            await checkAndDeleteMessages();
+        }catch(e){
+            attempts++;
+            if(attempts===3){alert('❌ فشل الإرسال');input.value=text;}
+            else{await new Promise(r=>setTimeout(r,500));}
+        }
+    }
+}
+document.getElementById('menuBtn').onclick=()=>document.getElementById('sidebar').classList.add('open');
+document.getElementById('closeSidebar').onclick=()=>document.getElementById('sidebar').classList.remove('open');
+document.getElementById('editProfileBtn').onclick=()=>{document.getElementById('sidebar').classList.remove('open');showEditProfileScreen();};
+document.getElementById('deleteAccountBtn').onclick=async()=>{if(!confirm('⚠️ هل أنت متأكد؟'))return;try{await db.ref('users/'+currentUser.id).remove();localStorage.clear();location.reload();}catch(e){alert('❌ حدث خطأ');}};
+document.getElementById('pendingUsersBtn').onclick=()=>{document.getElementById('sidebar').classList.remove('open');openPendingModal();};
+document.getElementById('sendNotifBtn').onclick=()=>{openSendNotif();};
+document.getElementById('botControlBtn').onclick=()=>{openBotControl();};
+document.getElementById('userColorsBtn').onclick=()=>{openUserColors();};
+document.getElementById('cardColorsBtn').onclick=()=>{openCardColors();};
+document.getElementById('watchBotBtn').onclick=()=>{openWatchBot();};
+document.getElementById('deleteChatBtn').onclick=()=>{openConfirmDelete();};
+document.getElementById('aiSettingsBtn').onclick=()=>{openAISettings();};
+document.getElementById('unmuteBtn').onclick=()=>{openUnmuteOverlay();};
+document.getElementById('sendBtn').onclick=sendMessage;
+document.getElementById('stickerBtn').onclick = () => {
+    document.getElementById('plusMenu').classList.remove('show');
+    toggleStickerKeyboard();
+};
+document.getElementById('plusBtn').onclick=()=>{document.getElementById('stickerPanel').classList.remove('show');document.getElementById('plusMenu').classList.toggle('show');};
+document.addEventListener('click',(e)=>{if(!e.target.closest('.plus-btn')&&!e.target.closest('.plus-menu'))document.getElementById('plusMenu').classList.remove('show');if(!e.target.closest('.emoji-btn')&&!e.target.closest('.sticker-panel'))closeStickerKeyboard();});
+document.getElementById('messageInput').addEventListener('keypress',(e)=>{if(e.key==='Enter')sendMessage();});
+document.getElementById('privateSendBtn').onclick=sendPrivateMessage;
+document.getElementById('privateMessageInput').addEventListener('keypress',(e)=>{if(e.key==='Enter')sendPrivateMessage();});
+document.getElementById('privateChatsBtn').onclick=openPrivateChatsList;
+window.addEventListener('online',()=>document.getElementById('offlineBanner').style.display='none');
+window.addEventListener('offline',()=>document.getElementById('offlineBanner').style.display='block');
+function escapeHtml(text){if(!text)return'';const div=document.createElement('div');div.textContent=text;return div.innerHTML;}
+initStickerPanel();initApp();
+window.closeProfileModalOverlay=function(){document.getElementById('profileModalOverlay').style.display='none';};
+window.openPrivateChat=openPrivateChat;window.closePrivateChat=closePrivateChat;
+window.openPrivateChatsList=openPrivateChatsList;window.closePrivateChatsList=closePrivateChatsList;
+window.openUserColors=openUserColors;window.closeUserColors=closeUserColors;
+window.setUserNameColor=setUserNameColor;window.removeUserNameColor=removeUserNameColor;
+window.openGameXO=openGameXO;window.closeGame=closeGame;
+window.searchForOpponent=searchForOpponent;window.cancelSearch=cancelSearch;
+window.joinGameChallenge=joinGameChallenge;
+window.setUserCardColor=setUserCardColor;
+window.openCardColors=openCardColors;
+window.closeCardColors=closeCardColors;
+window.openScrabbleGame=openScrabbleGame;
+window.closeScrabbleGame=closeScrabbleGame;
+window.openWatchBot=openWatchBot;
+window.closeWatchBot=closeWatchBot;
+window.toggleWatchBot=toggleWatchBot;
+window.addBannedWord=addBannedWord;
+window.removeBannedWord=removeBannedWord;
+window.openConfirmDelete=openConfirmDelete;
+window.closeConfirmDelete=closeConfirmDelete;
+window.confirmDeleteChat=confirmDeleteChat;
+window.openAISettings=openAISettings;
+window.closeAISettings=closeAISettings;
+window.toggleAntiSpam=toggleAntiSpam;
+window.updateAntiSpamSettings=updateAntiSpamSettings;
+window.openUnmuteOverlay=openUnmuteOverlay;
+window.closeUnmuteOverlay=closeUnmuteOverlay;
+window.unmuteUserByOwner=unmuteUserByOwner;
+window.renderUnmuteList=renderUnmuteList;
+
+document.getElementById('scrabbleCheckBtn').addEventListener('click', checkScrabbleAnswer);
+document.getElementById('scrabbleNextBtn').addEventListener('click', nextScrabbleWord);
+document.getElementById('scrabbleHint1Btn').addEventListener('click', () => giveScrabbleHint(0));
+document.getElementById('scrabbleHint2Btn').addEventListener('click', () => giveScrabbleHint(1));
+document.getElementById('scrabbleHint3Btn').addEventListener('click', () => giveScrabbleHint(2));
+document.getElementById('scrabbleUserAnswer').addEventListener('keypress', (e) => { if(e.key === 'Enter') checkScrabbleAnswer(); });
+
+// ===================== ميزة يوتيوب المتكاملة =====================
+const YOUTUBE_API_KEY = "AIzaSyATFpu2Z-JWJUu7Wgav5HgKiyRtJNF7at8";
+
+function openYouTubeSearch() {
+    const overlay = document.getElementById('youtubeSearchOverlay');
+    if (overlay) {
+        overlay.style.display = 'flex';
+        const input = document.getElementById('youtubeSearchQuery');
+        if (input) input.focus();
+    }
+    const plusMenu = document.getElementById('plusMenu');
+    if (plusMenu) plusMenu.classList.remove('show');
+    const stickerPanel = document.getElementById('stickerPanel');
+    if (stickerPanel) stickerPanel.classList.remove('show');
+}
+
+function closeYouTubeSearchModal() {
+    const overlay = document.getElementById('youtubeSearchOverlay');
+    if (overlay) overlay.style.display = 'none';
+}
+
+async function searchYouTube() {
+    const queryInput = document.getElementById('youtubeSearchQuery');
+    const query = queryInput.value.trim();
+    if (!query) {
+        alert("🔍 الرجاء إدخال كلمة البحث");
+        return;
+    }
+    
+    const resultsDiv = document.getElementById('youtubeResultsList');
+    resultsDiv.innerHTML = '<div style="text-align:center; color:#aaa;"><i class="fas fa-spinner fa-spin"></i> جاري البحث عن الفيديوهات...</div>';
+    
+    try {
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=18&q=${encodeURIComponent(query)}&type=video&key=${YOUTUBE_API_KEY}`;
+        const response = await fetch(url);
+        const data = await response.json();
+        
+        if (!data.items || data.items.length === 0) {
+            resultsDiv.innerHTML = '<div style="text-align:center; color:#ff8888;">❌ لا توجد نتائج، جرب كلمات أخرى</div>';
+            return;
+        }
+        
+        resultsDiv.innerHTML = '';
+        for (const item of data.items) {
+            const videoId = item.id.videoId;
+            const title = item.snippet.title;
+            const channel = item.snippet.channelTitle;
+            const thumbnail = item.snippet.thumbnails.medium.url;
+            
+            const videoCard = document.createElement('div');
+            videoCard.className = 'youtube-video-card';
+            videoCard.onclick = () => sendYouTubeVideoToChat(videoId, title, channel);
+            videoCard.innerHTML = `
+                <img src="${thumbnail}" onerror="this.src='https://i.ibb.co/5gRmN1Qj/05-12-2020-02-30-23-abc0.webp'">
+                <div class="youtube-video-info">
+                    <div class="youtube-video-title">${escapeHtml(title)}</div>
+                    <div class="youtube-video-channel"><i class="fas fa-user-circle"></i> ${escapeHtml(channel)}</div>
+                </div>
+                <i class="fas fa-play-circle" style="color:#ff0000; font-size:28px; margin-left:8px;"></i>
+            `;
+            resultsDiv.appendChild(videoCard);
+        }
+    } catch (error) {
+        console.error("YouTube search error:", error);
+        resultsDiv.innerHTML = '<div style="text-align:center; color:#ff8888;">⚠️ حدث خطأ في البحث، حاول مرة أخرى</div>';
+    }
+}
+
+async function sendYouTubeVideoToChat(videoId, title, channel) {
+    if (!currentUser) {
+        alert("❌ يرجى تسجيل الدخول أولاً");
+        return;
+    }
+    
+    const muteSnap = await db.ref('muted_users_new/' + currentUser.id).once('value');
+    if (muteSnap.val()) {
+        alert("🔇 لا يمكنك الإرسال أثناء الكتم");
+        return;
+    }
+    
+    await db.ref('messages').push({
+        userId: currentUser.id,
+        userName: currentUser.name,
+        userAvatar: currentUser.avatar || '',
+        text: encodeText(`🎬 فيديو يوتيوب: ${title}`),
+        youtubeVideo: {
+            videoId: videoId,
+            title: title,
+            channel: channel
+        },
+        timestamp: Date.now()
+    });
+    
+    closeYouTubeSearchModal();
+    scrollToBottom();
+}
+
+document.getElementById('youtubeSearchButton').addEventListener('click', searchYouTube);
+document.getElementById('youtubeSearchQuery').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') searchYouTube();
+});
+</script>
+</body>
+</html>
